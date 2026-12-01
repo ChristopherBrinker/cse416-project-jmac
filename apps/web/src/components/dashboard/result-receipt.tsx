@@ -117,8 +117,9 @@ function ReceiptChecks({
           : "No verified JobComplete transaction recorded yet"}
       </Check>
       <Check ok={scoreMatches}>
-        Dashboard score {scoreMatches ? "matches" : "differs from"} the on-chain
-        count
+        {job.score === undefined
+          ? "Waiting for scheduler to record dashboard score"
+          : `Dashboard score ${scoreMatches ? "matches" : "differs from"} the on-chain count`}
       </Check>
     </ul>
   );

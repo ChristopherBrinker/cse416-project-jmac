@@ -92,12 +92,14 @@ function HeroReceiptPreview() {
         {RECEIPT_FIELDS.map(({ label, value, mono }) => (
           <div
             key={label}
-            className="grid grid-cols-[9rem_minmax(0,1fr)] items-baseline gap-3"
+            className="grid gap-0.5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-baseline sm:gap-3"
           >
             <dt className="text-muted-foreground">{label}</dt>
             <dd
               className={
-                mono ? "truncate text-right font-mono" : "truncate text-right"
+                mono
+                  ? "truncate font-mono sm:text-right"
+                  : "truncate sm:text-right"
               }
             >
               {value}

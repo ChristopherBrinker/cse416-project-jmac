@@ -77,7 +77,7 @@ export default function AuthForm({ signUp = false }: { signUp?: boolean }) {
               autoComplete="name"
               placeholder="Your name"
               required
-              className="h-11 rounded-lg px-3.5 text-sm"
+              className="h-11 rounded-lg px-3.5 text-base md:text-sm"
             />
           </div>
         )}
@@ -92,7 +92,7 @@ export default function AuthForm({ signUp = false }: { signUp?: boolean }) {
             autoComplete="email"
             placeholder="you@example.com"
             required
-            className="h-11 rounded-lg px-3.5 text-sm"
+            className="h-11 rounded-lg px-3.5 text-base md:text-sm"
           />
         </div>
         <div className="space-y-2">
@@ -108,7 +108,7 @@ export default function AuthForm({ signUp = false }: { signUp?: boolean }) {
             maxLength={128}
             required
             aria-describedby={signUp ? "password-hint" : undefined}
-            className="h-11 rounded-lg px-3.5 text-sm"
+            className="h-11 rounded-lg px-3.5 text-base md:text-sm"
           />
           {signUp && (
             <p id="password-hint" className="text-muted-foreground text-xs">
