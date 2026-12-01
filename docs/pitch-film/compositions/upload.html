@@ -1,0 +1,268 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f5f7fa; font-family: "Geist", sans-serif; color: #111827; }
+    #root .mono { font-family: "Geist Mono", monospace; font-variant-numeric: tabular-nums; }
+    #root .muted { color: #4b5565; }
+    #root svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+    /* dashboard */
+    #u-header { position: absolute; left: 0; right: 0; top: 0; height: 104px; border-bottom: 1.5px solid rgb(17 24 39 / 0.08); }
+    #u-brand { position: absolute; left: 120px; top: 32px; display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 500; }
+    #u-brand img { height: 40px; }
+    #u-navlink { position: absolute; left: 460px; top: 30px; padding: 10px 18px; border-radius: 12px; background: #eceff4; font-size: 21px; font-weight: 500; }
+    #u-wallet { position: absolute; right: 120px; top: 28px; display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 12px; border: 1.5px solid rgb(17 24 39 / 0.14); background: #fff; font-size: 20px; }
+    #u-wallet .dot { width: 10px; height: 10px; border-radius: 50%; background: #16a34a; }
+    #u-h1 { position: absolute; left: 120px; top: 150px; font-size: 52px; font-weight: 500; letter-spacing: -0.03em; }
+    .u-btn { position: absolute; top: 150px; height: 64px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 22px; font-weight: 500; }
+    #u-btn-up { left: 1270px; width: 270px; background: #fff; border: 1.5px solid rgb(17 24 39 / 0.14); }
+    #u-btn-new { left: 1560px; width: 240px; background: #1558f5; color: #fff; }
+    #u-jobs { position: absolute; left: 120px; right: 120px; top: 260px; height: 760px; background: #fff; border: 1.5px solid rgb(17 24 39 / 0.08); border-radius: 24px; }
+    #u-jobs-title { position: absolute; left: 36px; top: 30px; font-size: 28px; font-weight: 500; }
+    #u-tabs { position: absolute; right: 36px; top: 24px; display: flex; gap: 4px; padding: 5px; border-radius: 12px; background: #eceff4; font-size: 19px; }
+    #u-tabs span { padding: 7px 16px; border-radius: 9px; }
+    #u-tabs span:first-child { background: #fff; }
+    #u-thead { position: absolute; left: 36px; right: 36px; top: 110px; display: grid; grid-template-columns: 1fr 260px 160px 220px; font-size: 19px; color: #4b5565; padding-bottom: 14px; border-bottom: 1.5px solid rgb(17 24 39 / 0.08); }
+    #u-row { position: absolute; left: 36px; right: 36px; top: 160px; display: grid; grid-template-columns: 1fr 260px 160px 220px; align-items: center; padding: 18px 0; border-bottom: 1.5px solid rgb(17 24 39 / 0.08); font-size: 21px; }
+    .u-right { text-align: right; }
+    .u-badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 9px; border: 1.5px solid; font-size: 18px; font-weight: 500; }
+    .u-badge .d { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .u-b-await { color: #b45309; border-color: rgb(217 119 6 / 0.3); background: rgb(217 119 6 / 0.10); }
+    .u-b-funded { color: #1558f5; border-color: rgb(21 88 245 / 0.25); background: rgb(21 88 245 / 0.10); }
+    #u-empty { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 24px; color: #4b5565; }
+
+    #u-dim { position: absolute; inset: 0; background: rgb(245 247 250 / 0.93); }
+
+    /* dialogs and panels, 2x */
+    .u-dialog { position: absolute; left: 120px; top: 200px; width: 900px; background: #fff; border: 1.5px solid rgb(17 24 39 / 0.08); border-radius: 26px; box-shadow: 0 24px 64px rgb(17 24 39 / 0.16); padding: 44px; }
+    .u-dialog h2 { font-size: 36px; font-weight: 500; letter-spacing: -0.02em; }
+    .u-label { font-size: 24px; font-weight: 500; margin-top: 34px; margin-bottom: 12px; }
+    .u-input { height: 72px; border-radius: 14px; border: 1.5px solid rgb(17 24 39 / 0.14); display: flex; align-items: center; gap: 16px; padding: 0 20px; font-size: 26px; }
+    .u-input .choose { padding: 6px 14px; border-radius: 9px; background: #eceff4; font-size: 22px; font-weight: 500; }
+    .u-primary { margin-top: 34px; height: 72px; border-radius: 14px; background: #1558f5; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 500; position: relative; }
+    .u-primary span { position: absolute; }
+    #u-d1 { height: 540px; }
+    #u-ok { margin-top: 26px; border-radius: 14px; border: 1.5px solid rgb(22 163 74 / 0.25); background: rgb(22 163 74 / 0.08); padding: 18px 22px; font-size: 24px; display: flex; gap: 14px; align-items: center; }
+    #u-ok svg { color: #16a34a; font-size: 28px; }
+    #u-d1 .u-primary { position: absolute; left: 44px; right: 44px; bottom: 44px; }
+
+    #u-d2 { height: 650px; }
+    .u-item { margin-top: 12px; border-radius: 14px; border: 1.5px solid rgb(17 24 39 / 0.14); padding: 18px 22px; display: flex; align-items: center; gap: 18px; font-size: 26px; position: relative; }
+    .u-item .radio { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgb(17 24 39 / 0.3); position: relative; }
+    .u-item .radio i { position: absolute; inset: 5px; border-radius: 50%; background: #1558f5; }
+    .u-item .sub { margin-left: auto; font-size: 22px; color: #4b5565; }
+    .u-item .ring { position: absolute; inset: -2px; border-radius: 15px; border: 3px solid #1558f5; }
+    #u-ready { margin-top: 26px; font-size: 22px; color: #4b5565; height: 32px; }
+    #u-d2 .u-primary { position: absolute; left: 44px; right: 44px; bottom: 44px; }
+
+    #u-job { height: 560px; }
+    #u-job-head { display: flex; align-items: center; gap: 18px; }
+    #u-job-head h2 { margin-right: auto; }
+    #u-job-badges { position: relative; width: 240px; height: 40px; }
+    #u-job-badges .u-badge { position: absolute; right: 0; top: 0; font-size: 20px; }
+    .u-step { position: absolute; left: 44px; right: 44px; top: 150px; display: flex; gap: 20px; }
+    .u-step .ic { font-size: 36px; margin-top: 2px; }
+    .u-step b { display: block; font-size: 28px; font-weight: 500; }
+    .u-step p { font-size: 24px; color: #4b5565; margin-top: 6px; line-height: 1.4; }
+    #u-step-fund .ic { color: #1558f5; }
+    #u-step-done .ic { color: #16a34a; }
+    #u-job-price { position: absolute; left: 44px; top: 300px; display: flex; gap: 60px; font-size: 22px; }
+    #u-job-price b { display: block; font-size: 28px; font-weight: 500; color: #111827; margin-top: 4px; }
+    #u-job .u-primary { position: absolute; left: 44px; right: 44px; bottom: 44px; }
+
+    /* film titles and callouts on the right */
+    .u-title { position: absolute; left: 1100px; top: 240px; width: 720px; font-size: 76px; line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; }
+    .u-title span { display: inline-block; margin-right: 0.22em; }
+    .u-title .accent { color: #1558f5; }
+    .u-call { position: absolute; left: 1100px; top: 520px; width: 700px; background: #fff; border: 1.5px solid rgb(17 24 39 / 0.08); border-radius: 22px; padding: 30px 32px; }
+    .u-call .lab { display: flex; align-items: center; gap: 12px; font-size: 22px; color: #4b5565; }
+    .u-call .val { font-size: 40px; margin-top: 14px; letter-spacing: -0.01em; }
+    .u-call .note { font-size: 24px; color: #4b5565; margin-top: 18px; line-height: 1.45; }
+
+    #u-iris { position: absolute; inset: 0; background: #1558f5; }
+    #u-darken { position: absolute; inset: 0; background: #0b0d14; }
+    #u-cursor { position: absolute; left: 0; top: 0; width: 54px; height: 54px; }
+  </style>
+  <div id="root" data-composition-id="upload" data-width="1920" data-height="1080">
+    <div id="u-header">
+      <div id="u-brand"><img src="assets/logo.svg" alt="" />Private by JMAC</div>
+      <div id="u-navlink">Dashboard</div>
+      <div id="u-wallet"><span class="dot"></span><span class="mono">0x709979…dc79C8</span></div>
+    </div>
+    <div id="u-h1">Dashboard</div>
+    <div class="u-btn" id="u-btn-up"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg>Upload benchmark</div>
+    <div class="u-btn" id="u-btn-new"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></svg>New evaluation</div>
+    <div id="u-jobs">
+      <div id="u-jobs-title">Evaluation jobs</div>
+      <div id="u-tabs"><span>All</span><span>Funding</span><span>Active</span><span>Completed</span><span>Failed</span></div>
+      <div id="u-thead"><span>Evaluation</span><span>Status</span><span class="u-right">Score</span><span class="u-right">Funding</span></div>
+      <div id="u-empty">Upload a benchmark and create your first evaluation.</div>
+      <div id="u-row">
+        <div><div style="font-weight: 500">SmolLM2-135M-Instruct</div><div class="muted" style="font-size: 19px; margin-top: 4px">Worker scoring example</div></div>
+        <div><span class="u-badge u-b-await"><span class="d"></span>Awaiting funding</span></div>
+        <div class="u-right muted">—</div>
+        <div class="u-right">0.0005 ETH</div>
+      </div>
+    </div>
+
+    <div id="u-dim"></div>
+
+    <!-- Upload a benchmark -->
+    <div class="u-dialog" id="u-d1">
+      <h2>Upload a benchmark</h2>
+      <div class="u-label">Benchmark JSON</div>
+      <div class="u-input"><span class="choose">Choose file</span><span class="mono" id="u-file">benchmark.json</span></div>
+      <div id="u-ok"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg><div><div style="font-weight: 500">Benchmark uploaded</div><div class="muted" style="font-size: 21px; margin-top: 4px">Worker scoring example · v1.0.0 · 3 items</div></div></div>
+      <div class="u-primary" id="u-d1-btn"><span id="u-d1-a">Upload benchmark</span><span id="u-d1-b">Uploading…</span></div>
+    </div>
+
+    <!-- Start a new evaluation -->
+    <div class="u-dialog" id="u-d2">
+      <h2>Start a new evaluation</h2>
+      <div class="u-label">Benchmark name</div>
+      <div class="u-item" id="u-bench"><span class="radio"><i id="u-bench-dot"></i></span><span>Worker scoring example</span><span class="sub">v1.0.0</span><span class="ring" id="u-bench-ring"></span></div>
+      <div class="u-label">Model name</div>
+      <div class="u-item" id="u-model"><span class="radio"><i id="u-model-dot"></i></span><span>SmolLM2-135M-Instruct</span><span class="sub mono">12fd25f7…380bac</span><span class="ring" id="u-model-ring"></span></div>
+      <div id="u-ready">Ready to create. The job will show its funding price.</div>
+      <div class="u-primary" id="u-d2-btn"><span id="u-d2-a">Create evaluation</span><span id="u-d2-b">Creating…</span></div>
+    </div>
+
+    <!-- Job detail: fund -->
+    <div class="u-dialog" id="u-job">
+      <div id="u-job-head"><h2>SmolLM2-135M-Instruct</h2>
+        <div id="u-job-badges"><span class="u-badge u-b-await" id="u-jb-await"><span class="d"></span>Awaiting funding</span><span class="u-badge u-b-funded" id="u-jb-funded"><span class="d"></span>Funded</span></div>
+      </div>
+      <div class="muted" style="font-size: 22px; margin-top: 8px">Worker scoring example v1.0.0</div>
+      <div class="u-step" id="u-step-fund"><svg class="i ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="1" /></svg><div><b>Fund the job</b><p>Send the job price to the contract from your wallet.</p></div></div>
+      <div class="u-step" id="u-step-done"><svg class="i ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg><div><b>Funding confirmed</b><p>The job price was sent to the evaluation contract's escrow.</p></div></div>
+      <div id="u-job-price" class="muted"><div>Funding price<b>0.0005 ETH</b></div><div>Network<b>JMAC Local (Anvil)</b></div></div>
+      <div class="u-primary" id="u-job-btn"><span id="u-jf-a">Fund job · 0.0005 ETH</span><span id="u-jf-b">Approve in your wallet…</span><span id="u-jf-c">Waiting for confirmation…</span></div>
+    </div>
+
+    <!-- right column: titles + callouts -->
+    <div class="u-title" id="u-t1"><span>Your</span><span>questions</span><span>stay</span><span class="accent">off-chain</span></div>
+    <div class="u-call" id="u-c1">
+      <div class="lab"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>Benchmark SHA-256 · computed off-chain</div>
+      <div class="val mono" id="u-hash">dc01d803…47c08c</div>
+      <div class="note">The chain only ever sees this digest.</div>
+    </div>
+    <div class="u-title" id="u-t2"><span>Pick</span><span>a</span><span class="accent">pinned</span><span>model</span></div>
+    <div class="u-call" id="u-c2">
+      <div class="lab">Model · exact revision</div>
+      <div class="val">SmolLM2-135M-Instruct</div>
+      <div class="note mono" style="font-size: 26px">rev 12fd25f7…380bac</div>
+    </div>
+    <div class="u-title" id="u-t3"><span>Fund</span><span>escrow</span><span>from</span><span>your</span><span>own</span><span class="accent">wallet</span></div>
+    <div class="u-call" id="u-c3">
+      <div class="lab"><svg class="i" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>Browser wallet · EIP-6963</div>
+      <div class="val">0.0005 ETH → escrow</div>
+      <div class="note">Private keys never touch the web app.</div>
+    </div>
+
+    <div id="u-darken"></div>
+    <div id="u-iris"></div>
+    <svg id="u-cursor" viewBox="0 0 24 24"><path d="M4 2.5 4 19.5 8.6 15.3 11.6 22 14.7 20.6 11.8 14 18 14Z" fill="#111827" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" /></svg>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const W = (sel) => gsap.utils.toArray(`${sel} span`);
+    const titleIn = (sel, at) => tl.fromTo(W(sel), { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: 0.067, ease: "power2.out" }, at);
+    const titleOut = (sel, at) => tl.to(W(sel), { opacity: 0, filter: "blur(8px)", duration: 0.18, stagger: 0.03, ease: "power3.in" }, at);
+    const callIn = (sel, at) => tl.fromTo(sel, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, at);
+    const callOut = (sel, at) => tl.to(sel, { opacity: 0, duration: 0.2, ease: "power3.in" }, at);
+    const click = (sel, at) => {
+      tl.to(sel, { scale: 0.97, duration: 0.07, ease: "power2.out" }, at);
+      tl.to(sel, { scale: 1, duration: 0.14, ease: "power2.out" }, at + 0.07);
+    };
+    const openFrom = (sel, at, ox, oy) => {
+      tl.set(sel, { transformOrigin: `${ox}px ${oy}px` }, 0);
+      tl.fromTo(sel, { opacity: 0, scale: 0.3, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.5, ease: "expo.out" }, at);
+    };
+    const closeOut = (sel, at) => tl.to(sel, { opacity: 0, scale: 0.97, duration: 0.2, ease: "power3.in" }, at);
+
+    gsap.set(["#u-dim", "#u-d1", "#u-d2", "#u-job", "#u-row", "#u-ok", "#u-file", "#u-d1-b", "#u-d2-b", "#u-ready", "#u-bench-dot", "#u-bench-ring", "#u-model-dot", "#u-model-ring", "#u-jb-funded", "#u-step-done", "#u-jf-b", "#u-jf-c", "#u-darken", ".u-call", ".u-title span"], { opacity: 0 });
+    gsap.set("#u-cursor", { x: 1500, y: 1140 });
+
+    // cobalt from the clicked button irises open onto the dashboard
+    tl.fromTo("#u-iris", { clipPath: "circle(150% at 285px 764px)" }, { clipPath: "circle(0% at 285px 764px)", duration: 0.5, ease: "power3.inOut" }, 0);
+
+    // 1. upload
+    tl.to("#u-cursor", { x: 1400, y: 186, duration: 0.8, ease: "power2.inOut" }, 0.45);
+    click("#u-btn-up", 1.3);
+    const veil = (on, at) => {
+      tl.to("#u-dim", { opacity: on ? 1 : 0, duration: 0.3, ease: "power2.inOut" }, at);
+      tl.to("#u-jobs", { opacity: on ? 0 : 1, duration: 0.3, ease: "power2.inOut" }, at);
+    };
+    veil(true, 1.4);
+    openFrom("#u-d1", 1.4, 1280, -14);
+    titleIn("#u-t1", 1.7);
+    tl.to("#u-cursor", { x: 560, y: 380, duration: 0.6, ease: "power2.inOut" }, 1.75);
+    tl.fromTo("#u-file", { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.3, ease: "expo.out" }, 2.4);
+    tl.to("#u-cursor", { x: 600, y: 668, duration: 0.5, ease: "power2.inOut" }, 2.55);
+    click("#u-d1-btn", 3.05);
+    tl.set("#u-d1-a", { opacity: 0 }, 3.1);
+    tl.set("#u-d1-b", { opacity: 1 }, 3.1);
+    tl.fromTo("#u-ok", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 3.6);
+    tl.set("#u-d1-b", { opacity: 0 }, 3.6);
+    tl.set("#u-d1-a", { opacity: 1 }, 3.6);
+    callIn("#u-c1", 3.7);
+    tl.fromTo("#u-hash", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "steps(15)" }, 3.85);
+    titleOut("#u-t1", 5.8);
+    callOut("#u-c1", 5.85);
+    closeOut("#u-d1", 5.85);
+    tl.set("#u-empty", { opacity: 0 }, 6.05);
+
+    veil(false, 5.85);
+    veil(true, 6.45);
+
+    // 2. new evaluation
+    tl.to("#u-cursor", { x: 1680, y: 186, duration: 0.55, ease: "power2.inOut" }, 5.8);
+    click("#u-btn-new", 6.35);
+    openFrom("#u-d2", 6.45, 1560, -14);
+    titleIn("#u-t2", 6.7);
+    tl.to("#u-cursor", { x: 520, y: 395, duration: 0.5, ease: "power2.inOut" }, 6.7);
+    click("#u-bench", 7.25);
+    tl.set(["#u-bench-dot", "#u-bench-ring"], { opacity: 1 }, 7.3);
+    tl.to("#u-cursor", { x: 520, y: 590, duration: 0.4, ease: "power2.inOut" }, 7.45);
+    click("#u-model", 7.9);
+    tl.set(["#u-model-dot", "#u-model-ring"], { opacity: 1 }, 7.95);
+    tl.set("#u-bench-ring", { opacity: 0 }, 7.95);
+    callIn("#u-c2", 8);
+    tl.fromTo("#u-ready", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 8.05);
+    tl.to("#u-cursor", { x: 600, y: 778, duration: 0.45, ease: "power2.inOut" }, 8.2);
+    click("#u-d2-btn", 8.7);
+    tl.set("#u-d2-a", { opacity: 0 }, 8.75);
+    tl.set("#u-d2-b", { opacity: 1 }, 8.75);
+    titleOut("#u-t2", 9.05);
+    callOut("#u-c2", 9.1);
+    closeOut("#u-d2", 9.1);
+    tl.fromTo("#u-row", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 9.25);
+
+    // 3. fund
+    tl.fromTo("#u-job", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 9.35);
+    titleIn("#u-t3", 9.5);
+    tl.to("#u-cursor", { x: 600, y: 700, duration: 0.45, ease: "power2.inOut" }, 9.5);
+    click("#u-job-btn", 10.05);
+    tl.set("#u-jf-a", { opacity: 0 }, 10.1);
+    tl.set("#u-jf-b", { opacity: 1 }, 10.1);
+    callIn("#u-c3", 10.2);
+    tl.to("#u-cursor", { x: 980, y: 1160, duration: 0.6, ease: "power2.in" }, 10.4);
+    tl.set("#u-jf-b", { opacity: 0 }, 10.95);
+    tl.set("#u-jf-c", { opacity: 1 }, 10.95);
+    tl.to("#u-step-fund", { opacity: 0, duration: 0.15 }, 11.5);
+    tl.fromTo("#u-step-done", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 11.55);
+    tl.fromTo("#u-step-done .ic", { scale: 0.5 }, { scale: 1, duration: 0.35, ease: "expo.out" }, 11.55);
+    tl.set("#u-jb-await", { opacity: 0 }, 11.55);
+    tl.fromTo("#u-jb-funded", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out" }, 11.55);
+    tl.to("#u-job-btn", { opacity: 0, duration: 0.2 }, 11.55);
+
+    // colour flood into the protocol world
+    titleOut("#u-t3", 12);
+    callOut("#u-c3", 12.05);
+    tl.to("#u-job", { opacity: 0, duration: 0.3, ease: "power2.in" }, 12.25);
+    tl.to("#u-darken", { opacity: 1, duration: 0.45, ease: "power2.inOut" }, 12.15);
+
+    window.__timelines["upload"] = tl;
+  </script>
+</template>

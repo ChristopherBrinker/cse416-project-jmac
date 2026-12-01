@@ -1,0 +1,92 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f5f7fa; font-family: "Geist", sans-serif; color: #111827; }
+    #root .mono { font-family: "Geist Mono", monospace; font-variant-numeric: tabular-nums; }
+    #root .muted { color: #4b5565; }
+
+    .g-title { position: absolute; left: 100px; top: 84px; font-size: 72px; line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; white-space: nowrap; }
+    .g-title span { display: inline-block; margin-right: 0.22em; }
+    .g-title .accent { color: #1558f5; }
+
+    #g-window { position: absolute; left: 100px; top: 220px; width: 1020px; height: 806px; overflow: hidden; }
+    #g-ledger { position: absolute; left: 0; top: 0; width: 1020px; }
+    #g-rail { position: absolute; left: 191px; top: 30px; width: 2px; height: 860px; background: rgb(17 24 39 / 0.10); }
+    .g-row { position: relative; height: 76px; display: flex; align-items: center; }
+    .g-row .d { width: 170px; font-size: 24px; color: #4b5565; }
+    .g-row .dot { position: absolute; left: 185px; top: 31px; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid rgb(17 24 39 / 0.3); }
+    .g-row .ref { width: 140px; margin-left: 50px; font-size: 24px; color: #1558f5; }
+    .g-row .t { font-size: 30px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
+    .g-row.sec .dot { border-color: #1558f5; background: #1558f5; }
+
+    #g-term { position: absolute; left: 1180px; top: 220px; width: 640px; height: 806px; background: #11141c; border-radius: 26px; padding: 40px 40px; color: #eef0f5; }
+    #g-term .ln { font-size: 25px; line-height: 1.5; }
+    #g-term .cmd { color: #a3a9b8; }
+    #g-term .res { font-size: 44px; font-weight: 500; letter-spacing: -0.02em; margin-top: 4px; color: #4cc38a; font-family: "Geist", sans-serif; }
+    #g-term .sub { font-size: 25px; color: #a3a9b8; margin-top: 2px; font-family: "Geist", sans-serif; }
+    #g-term .blk { margin-bottom: 36px; }
+    #g-net { position: absolute; left: 40px; right: 40px; bottom: 40px; padding-top: 22px; border-top: 1.5px solid rgb(238 240 245 / 0.10); font-size: 25px; color: #eef0f5; font-family: "Geist", sans-serif; }
+  </style>
+  <div id="root" data-composition-id="progress" data-width="1920" data-height="1080">
+    <div class="g-title" id="g-t1"><span>Nine</span><span>weeks,</span><span class="accent">26</span><span>pull</span><span>requests</span></div>
+    <div class="g-title" id="g-t2"><span>Then</span><span>we</span><span>tried</span><span>to</span><span class="accent">break</span><span>it</span></div>
+
+    <div id="g-window" data-layout-allow-overflow>
+      <div id="g-ledger">
+        <div id="g-rail"></div>
+        <div class="g-row"><span class="d mono">Sep 28</span><span class="dot"></span><span class="ref mono">initial</span><span class="t">Empty repository</span></div>
+        <div class="g-row"><span class="d mono">Sep 30</span><span class="dot"></span><span class="ref mono">#1</span><span class="t">Monorepo scaffold, auth, protected routes</span></div>
+        <div class="g-row"><span class="d mono">Oct 14</span><span class="dot"></span><span class="ref mono">#2</span><span class="t">Private benchmark upload and verification</span></div>
+        <div class="g-row"><span class="d mono">Oct 18</span><span class="dot"></span><span class="ref mono">0984561</span><span class="t">Evaluation worker packaged with Docker</span></div>
+        <div class="g-row"><span class="d mono">Oct 19</span><span class="dot"></span><span class="ref mono">#8</span><span class="t">Contracts integration</span></div>
+        <div class="g-row"><span class="d mono">Oct 20</span><span class="dot"></span><span class="ref mono">#6</span><span class="t">Pinned, deterministic evaluation worker</span></div>
+        <div class="g-row"><span class="d mono">Nov 01</span><span class="dot"></span><span class="ref mono">#15</span><span class="t">On-chain reveal and settlement</span></div>
+        <div class="g-row sec"><span class="d mono">Nov 04</span><span class="dot"></span><span class="ref mono">7cfb545</span><span class="t">Browser wallet replaces private-key entry</span></div>
+        <div class="g-row sec"><span class="d mono">Nov 04</span><span class="dot"></span><span class="ref mono">778edd1</span><span class="t">Bound, salted commitments: no copying</span></div>
+        <div class="g-row sec"><span class="d mono">Nov 04</span><span class="dot"></span><span class="ref mono">#21</span><span class="t">Settlement checks, receipts, refunds</span></div>
+        <div class="g-row"><span class="d mono">Nov 16</span><span class="dot"></span><span class="ref mono">#24</span><span class="t">Two-worker full-stack E2E in CI</span></div>
+        <div class="g-row"><span class="d mono">Nov 30</span><span class="dot"></span><span class="ref mono">#26</span><span class="t">UI refresh</span></div>
+      </div>
+    </div>
+
+    <div id="g-term">
+      <div class="blk" id="g-b1"><div class="ln mono cmd">$ forge test</div><div class="res">91 passed</div><div class="sub">contract tests, incl. fuzzing and reentrancy</div></div>
+      <div class="blk" id="g-b2"><div class="ln mono cmd">$ python -m unittest discover -s tests</div><div class="res">138 tests</div><div class="sub">evaluation worker</div></div>
+      <div class="blk" id="g-b3"><div class="ln mono cmd">$ bun run test:e2e</div><div class="res">2 real workers</div><div class="sub">full-stack evaluation pipeline, every CI run</div></div>
+      <div id="g-net">Runs on local Anvil (31337) and Sepolia</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const W = (sel) => gsap.utils.toArray(`${sel} span`);
+    const titleIn = (sel, at) => tl.fromTo(W(sel), { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: 0.067, ease: "power2.out" }, at);
+    const titleOut = (sel, at) => tl.to(W(sel), { opacity: 0, filter: "blur(8px)", duration: 0.18, stagger: 0.03, ease: "power3.in" }, at);
+
+    gsap.set([".g-title span", ".g-row", "#g-term", "#g-b1", "#g-b2", "#g-b3", "#g-net"], { opacity: 0 });
+
+    // whip arrival: the ledger rises in blurred and sharpens
+    tl.fromTo("#g-window", { y: 160, filter: "blur(12px)" }, { y: 0, filter: "blur(0px)", duration: 0.4, ease: "expo.out" }, 0);
+    titleIn("#g-t1", 0.05);
+    const rows = gsap.utils.toArray(".g-row");
+    rows.forEach((row, i) => {
+      tl.fromTo(row, { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.35, ease: "expo.out" }, 0.02 + i * 0.36);
+    });
+    // the ledger scrolls as it grows so the newest row stays in view
+    tl.to("#g-ledger", { y: -130, duration: 1.4, ease: "power2.inOut" }, 3.4);
+
+    // the proof
+    titleOut("#g-t1", 5.0);
+    titleIn("#g-t2", 5.25);
+    tl.fromTo("#g-term", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.6, ease: "expo.out" }, 5.1);
+    ["#g-b1", "#g-b2", "#g-b3"].forEach((id, i) => {
+      const at = 5.45 + i * 0.9;
+      tl.fromTo(`${id} .cmd`, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.4, ease: "steps(18)" }, at);
+      tl.set(id, { opacity: 1 }, at);
+      tl.fromTo([`${id} .res`, `${id} .sub`], { opacity: 0 }, { opacity: 1, duration: 0.2, stagger: 0.1 }, at + 0.45);
+    });
+    tl.fromTo("#g-net", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 8.3);
+
+    window.__timelines["progress"] = tl;
+  </script>
+</template>
