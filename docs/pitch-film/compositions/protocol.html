@@ -1,0 +1,197 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #0b0d14; font-family: "Geist", sans-serif; color: #eef0f5; }
+    #root .mono { font-family: "Geist Mono", monospace; font-variant-numeric: tabular-nums; }
+    #root .muted { color: #a3a9b8; }
+    #root svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+    .p-title { position: absolute; left: 100px; top: 84px; font-size: 72px; line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; white-space: nowrap; }
+    .p-title span { display: inline-block; margin-right: 0.22em; }
+    .p-title .accent { color: #3b82f6; }
+    .p-title .ok { color: #4cc38a; }
+    #p-sub { position: absolute; left: 100px; top: 178px; font-size: 28px; color: #a3a9b8; }
+
+    /* JobTimeline */
+    #p-tl { position: absolute; left: 100px; top: 250px; width: 800px; height: 740px; background: #11141c; border: 1.5px solid rgb(238 240 245 / 0.08); border-radius: 26px; }
+    #p-rail { position: absolute; left: 63px; top: 80px; width: 2px; height: 520px; background: rgb(238 240 245 / 0.10); }
+    .p-step { position: absolute; left: 40px; right: 36px; height: 160px; }
+    .p-step .icons { position: absolute; left: 0; top: 0; width: 48px; height: 48px; background: #11141c; }
+    .p-step .icons svg { position: absolute; left: 4px; top: 4px; font-size: 40px; }
+    .p-step .txt { position: absolute; left: 76px; right: 0; top: 2px; }
+    .p-step .v { position: absolute; left: 0; right: 0; top: 0; }
+    .p-step b { display: block; font-size: 30px; font-weight: 500; }
+    .p-step p { font-size: 26px; color: #a3a9b8; margin-top: 8px; line-height: 1.4; }
+    .s-done { color: #4cc38a; }
+    .s-cur { color: #3b82f6; }
+    .s-up { color: #6b7180; }
+    #p-s1 { top: 40px; } #p-s2 { top: 210px; } #p-s3 { top: 380px; } #p-s4 { top: 572px; }
+    #p-grow { position: absolute; left: 118px; top: 806px; width: 768px; height: 172px; border-radius: 18px; background: rgb(76 195 138 / 0.10); border: 1.5px solid rgb(76 195 138 / 0.35); }
+
+    /* provider cards */
+    .p-prov { position: absolute; left: 960px; width: 860px; height: 362px; background: #11141c; border: 1.5px solid rgb(238 240 245 / 0.08); border-radius: 26px; }
+    #p-a { top: 250px; } #p-b { top: 640px; }
+    .p-prov .hd { position: absolute; left: 36px; top: 30px; font-size: 32px; font-weight: 500; display: flex; align-items: center; gap: 16px; }
+    .p-prov .badges { position: absolute; right: 36px; top: 30px; display: flex; gap: 10px; }
+    .tag { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 9px; border: 1.5px solid rgb(238 240 245 / 0.14); font-size: 20px; font-weight: 500; color: #eef0f5; }
+    .tag.ok { color: #4cc38a; border-color: rgb(76 195 138 / 0.3); background: rgb(76 195 138 / 0.10); }
+    .p-prov .wallet { position: absolute; left: 36px; top: 84px; font-size: 26px; }
+    .p-prov .chips { position: absolute; left: 36px; right: 36px; top: 136px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip { padding: 5px 12px; border-radius: 8px; background: #1a1e28; font-size: 21px; color: #eef0f5; }
+    .p-prov .run { position: absolute; left: 36px; right: 36px; top: 210px; }
+    .bar { height: 10px; border-radius: 5px; background: #1a1e28; overflow: hidden; margin-top: 12px; }
+    .bar i { display: block; height: 100%; width: 100%; background: #3b82f6; transform-origin: left center; }
+    .p-prov .runlab { font-size: 22px; color: #a3a9b8; display: flex; justify-content: space-between; }
+    .p-prov .out { position: absolute; left: 36px; right: 36px; top: 258px; display: grid; gap: 4px; font-size: 26px; }
+    .p-prov .out div { display: flex; gap: 14px; align-items: baseline; }
+    .p-prov .out .k { color: #a3a9b8; width: 150px; }
+    .p-prov .out .digest { padding: 1px 8px; border-radius: 6px; }
+
+    #p-matchline { position: absolute; left: 929px; top: 579px; width: 2px; height: 390px; background: #4cc38a; }
+    #p-matchline::before, #p-matchline::after { content: ""; position: absolute; left: 0; width: 31px; height: 2px; background: #4cc38a; }
+    #p-matchline::before { top: 0; } #p-matchline::after { bottom: 0; }
+    #p-foot { position: absolute; left: 960px; top: 1014px; font-size: 22px; color: #a3a9b8; }
+  </style>
+  <div id="root" data-composition-id="protocol" data-width="1920" data-height="1080">
+    <div class="p-title" id="p-t1"><span>Two</span><span class="accent">approved</span><span>providers</span></div>
+    <div class="p-title" id="p-t2"><span>Same</span><span>pinned</span><span>model,</span><span>offline</span></div>
+    <div class="p-title" id="p-t3"><span>Commit</span><span>first.</span><span class="accent">Reveal</span><span>after.</span></div>
+    <div class="p-title" id="p-t4"><span>Same</span><span>digest,</span><span>same</span><span>count,</span><span class="ok">accepted</span></div>
+    <div id="p-sub">Salted, bound commitments: neither provider can copy the other</div>
+
+    <div id="p-tl">
+      <div id="p-rail"></div>
+      <div class="p-step" id="p-s1">
+        <div class="icons"><svg class="i s-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg></div>
+        <div class="txt"><div class="v"><b>Funding confirmed</b><p>The job price was sent to the evaluation contract's escrow.</p></div></div>
+      </div>
+      <div class="p-step" id="p-s2">
+        <div class="icons"><svg class="i s-up" id="p-s2-up" viewBox="0 0 24 24" stroke-dasharray="3 3"><circle cx="12" cy="12" r="10" /></svg><svg class="i s-cur" id="p-s2-cur" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="1" /></svg><svg class="i s-done" id="p-s2-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg></div>
+        <div class="txt">
+          <div class="v" id="p-s2-a"><b>Assigning providers</b><p>Waiting for the scheduler to assign two providers</p></div>
+          <div class="v" id="p-s2-b"><b>Providers assigned</b><p>Two distinct approved providers were assigned on-chain.</p></div>
+        </div>
+      </div>
+      <div class="p-step" id="p-s3">
+        <div class="icons"><svg class="i s-up" id="p-s3-up" viewBox="0 0 24 24" stroke-dasharray="3 3"><circle cx="12" cy="12" r="10" /></svg><svg class="i s-cur" id="p-s3-cur" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="1" /></svg><svg class="i s-done" id="p-s3-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg></div>
+        <div class="txt">
+          <div class="v" id="p-s3-a"><b>Commit and reveal</b><p>Providers commit, then reveal, after funding.</p></div>
+          <div class="v" id="p-s3-b"><b>Evaluation pending</b><p>Waiting for both providers to commit result hashes. <span class="mono">Commits 0/2 · Reveals 0/2</span></p></div>
+          <div class="v" id="p-s3-c"><b>Evaluation pending</b><p>Waiting for both providers to commit result hashes. <span class="mono">Commits 1/2 · Reveals 0/2</span></p></div>
+          <div class="v" id="p-s3-d"><b>Evaluation pending</b><p>Waiting for both providers to reveal their results. <span class="mono">Commits 2/2 · Reveals 0/2</span></p></div>
+          <div class="v" id="p-s3-e"><b>Evaluation pending</b><p>Waiting for both providers to reveal their results. <span class="mono">Commits 2/2 · Reveals 1/2</span></p></div>
+          <div class="v" id="p-s3-f"><b>Results committed and revealed</b><p><span class="mono">Commits 2/2 · Reveals 2/2</span>. Each reveal matched its provider's commitment.</p></div>
+        </div>
+      </div>
+      <div class="p-step" id="p-s4">
+        <div class="icons"><svg class="i s-up" id="p-s4-up" viewBox="0 0 24 24" stroke-dasharray="3 3"><circle cx="12" cy="12" r="10" /></svg><svg class="i s-done" id="p-s4-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg></div>
+        <div class="txt">
+          <div class="v" id="p-s4-a"><b>Outcome</b><p>Accepted when both providers reveal matching results.</p></div>
+          <div class="v" id="p-s4-b"><b class="s-done">Accepted result</b><p>Both providers revealed identical results.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-prov" id="p-a">
+      <div class="hd">Provider A</div>
+      <div class="badges"><span class="tag">Approved</span><span class="tag">Wallet verified</span></div>
+      <div class="wallet mono muted">0x3C44Cd…4293BC</div>
+      <div class="chips"><span class="chip">SmolLM2-135M-Instruct</span><span class="chip mono">seed 0</span><span class="chip mono">float32</span><span class="chip mono">CPU</span><span class="chip">network off</span></div>
+      <div class="run"><div class="runlab"><span>Scoring 3 items · answer keys withheld from the model</span></div><div class="bar"><i id="p-a-bar"></i></div></div>
+      <div class="out">
+        <div id="p-a-commit"><span class="k">Committed</span><span class="mono">tx 0x655d29…2c09f8</span></div>
+        <div id="p-a-reveal"><span class="k">Revealed</span><span class="mono digest" id="p-a-dg">digest 0xbe98b0…35898</span><span class="tag ok p-m">Match</span></div>
+      </div>
+    </div>
+    <div class="p-prov" id="p-b">
+      <div class="hd">Provider B</div>
+      <div class="badges"><span class="tag">Approved</span><span class="tag">Wallet verified</span></div>
+      <div class="wallet mono muted">0x90F79b…93b906</div>
+      <div class="chips"><span class="chip">SmolLM2-135M-Instruct</span><span class="chip mono">seed 0</span><span class="chip mono">float32</span><span class="chip mono">CPU</span><span class="chip">network off</span></div>
+      <div class="run"><div class="runlab"><span>Scoring 3 items · answer keys withheld from the model</span></div><div class="bar"><i id="p-b-bar"></i></div></div>
+      <div class="out">
+        <div id="p-b-commit"><span class="k">Committed</span><span class="mono">tx 0x7160b8…fe865b</span></div>
+        <div id="p-b-reveal"><span class="k">Revealed</span><span class="mono digest" id="p-b-dg">digest 0xbe98b0…35898</span><span class="tag ok p-m">Match</span></div>
+      </div>
+    </div>
+    <div id="p-matchline"></div>
+    <div id="p-grow"></div>
+    <div id="p-foot">Never the job's creator, never two providers sharing a user or wallet</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const W = (sel) => gsap.utils.toArray(`${sel} span`);
+    const titleIn = (sel, at) => tl.fromTo(W(sel), { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: 0.067, ease: "power2.out" }, at);
+    const titleOut = (sel, at) => tl.to(W(sel), { opacity: 0, filter: "blur(8px)", duration: 0.18, stagger: 0.03, ease: "power3.in" }, at);
+    const swap = (from, to, at) => {
+      tl.to(from, { opacity: 0, duration: 0.12, ease: "power2.in" }, at);
+      tl.fromTo(to, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: "power2.out" }, at + 0.1);
+    };
+    const tick = (sel, at) => tl.fromTo(sel, { opacity: 0, scale: 0.5, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.35, ease: "expo.out" }, at);
+    const typeIn = (sel, at) => {
+      tl.fromTo(sel, { opacity: 1, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "steps(14)" }, at);
+    };
+
+    gsap.set([".p-title span", "#p-sub", "#p-s2-cur", "#p-s2-done", "#p-s2-b", "#p-s3-cur", "#p-s3-done", "#p-s3-b", "#p-s3-c", "#p-s3-d", "#p-s3-e", "#p-s3-f", "#p-s4-done", "#p-s4-b", "#p-grow", "#p-a", "#p-b", "#p-a-commit", "#p-a-reveal", "#p-b-commit", "#p-b-reveal", ".p-m", "#p-matchline", "#p-foot", ".chips .chip", ".run"], { opacity: 0 });
+    gsap.set(["#p-a-bar", "#p-b-bar"], { scaleX: 0 });
+
+    // timeline arrives, assignment
+    tl.fromTo("#p-tl", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" }, 0.1);
+    titleIn("#p-t1", 0.4);
+    swap("#p-s2-up", "#p-s2-cur", 0.8);
+    tl.fromTo("#p-a", { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: 0.7, ease: "expo.out" }, 1.1);
+    tl.fromTo("#p-b", { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: 0.7, ease: "expo.out" }, 1.25);
+    tl.fromTo("#p-foot", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.6);
+    swap("#p-s2-cur", "#p-s2-done", 1.9);
+    swap("#p-s2-a", "#p-s2-b", 1.9);
+
+    // deterministic inference
+    titleOut("#p-t1", 2.7);
+    titleIn("#p-t2", 2.95);
+    tl.to("#p-foot", { opacity: 0, duration: 0.2 }, 2.7);
+    tl.fromTo(".chips .chip", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, ease: "expo.out" }, 3.0);
+    tl.fromTo(".run", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 3.3);
+    swap("#p-s3-up", "#p-s3-cur", 3.3);
+    swap("#p-s3-a", "#p-s3-b", 3.3);
+    tl.to(["#p-a-bar", "#p-b-bar"], { scaleX: 1, duration: 1.8, ease: "none" }, 3.4);
+
+    // commit
+    titleOut("#p-t2", 5.3);
+    titleIn("#p-t3", 5.55);
+    tl.fromTo("#p-sub", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, 5.9);
+    tl.set("#p-a-commit", { opacity: 1 }, 6.0);
+    typeIn("#p-a-commit", 6.0);
+    swap("#p-s3-b", "#p-s3-c", 6.1);
+    tl.set("#p-b-commit", { opacity: 1 }, 6.7);
+    typeIn("#p-b-commit", 6.7);
+    swap("#p-s3-c", "#p-s3-d", 6.8);
+
+    // reveal
+    tl.set("#p-a-reveal", { opacity: 1 }, 7.7);
+    typeIn("#p-a-reveal", 7.7);
+    swap("#p-s3-d", "#p-s3-e", 7.8);
+    tl.set("#p-b-reveal", { opacity: 1 }, 8.4);
+    typeIn("#p-b-reveal", 8.4);
+    swap("#p-s3-e", "#p-s3-f", 8.5);
+    swap("#p-s3-cur", "#p-s3-done", 8.5);
+
+    // match + accepted
+    titleOut("#p-t3", 9.0);
+    tl.to("#p-sub", { opacity: 0, duration: 0.18 }, 9.0);
+    titleIn("#p-t4", 9.25);
+    tl.to(["#p-a-dg", "#p-b-dg"], { color: "#4cc38a", backgroundColor: "rgba(76,195,138,0.12)", duration: 0.25 }, 9.3);
+    tl.fromTo("#p-matchline", { opacity: 0, scaleY: 0, transformOrigin: "50% 0%" }, { opacity: 1, scaleY: 1, duration: 0.45, ease: "expo.out" }, 9.35);
+    tl.fromTo(".p-m", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.4, stagger: 0.12, ease: "expo.out" }, 9.55);
+    swap("#p-s4-up", "#p-s4-done", 10.2);
+    swap("#p-s4-a", "#p-s4-b", 10.2);
+    tl.fromTo("#p-grow", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 10.3);
+
+    // the accepted step becomes the receipt's world
+    titleOut("#p-t4", 12.9);
+    tl.set("#p-grow", { transformOrigin: "50% 50%" }, 0);
+    tl.to("#p-grow", { scale: 14, backgroundColor: "#f5f7fa", borderColor: "rgba(76,195,138,0)", duration: 0.7, ease: "power2.inOut" }, 13.25);
+
+    window.__timelines["protocol"] = tl;
+  </script>
+</template>

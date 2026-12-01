@@ -1,0 +1,48 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f5f7fa; font-family: "Geist", sans-serif; color: #111827; }
+    #root svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    #e-logo { position: absolute; left: 373px; top: 300px; width: 198px; height: 251px; overflow: visible; }
+    #e-word { position: absolute; left: 621px; top: 368px; font-size: 112px; line-height: 1; font-weight: 500; letter-spacing: -0.035em; white-space: nowrap; }
+    #e-claim { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font-size: 40px; color: #4b5565; letter-spacing: -0.01em; }
+    #e-row { position: absolute; left: 0; right: 0; top: 740px; display: flex; justify-content: center; gap: 22px; }
+    #e-badge { display: inline-flex; align-items: center; gap: 12px; height: 72px; padding: 0 24px; border-radius: 14px; border: 1.5px solid rgb(22 163 74 / 0.25); background: rgb(22 163 74 / 0.10); color: #15803d; font-size: 26px; font-weight: 500; }
+    #e-cta { display: inline-flex; align-items: center; gap: 14px; height: 72px; padding: 0 30px; border-radius: 14px; background: #1558f5; color: #fff; font-size: 26px; font-weight: 500; }
+  </style>
+  <div id="root" data-composition-id="endcard" data-width="1920" data-height="1080">
+    <svg id="e-logo" viewBox="130 265 280 355" data-layout-allow-overflow>
+      <g fill="#111213">
+        <path id="e-p1" d="M155 355 260 294 260 363 209 394 209 508 155 540Z" />
+        <path id="e-p2" d="M240 437 327 386 382 356 382 420 240 503Z" />
+        <path id="e-p3" d="M240 540 357 472 383 487 383 518 240 596Z" />
+        <path id="e-p4" d="M260 294 270 300 270 360 260 363Z" />
+      </g>
+      <path id="e-p5" fill="#1558F5" d="M274 294 383 356 326 389 274 360Z" />
+    </svg>
+    <div id="e-word">Private by JMAC</div>
+    <div id="e-claim">Benchmark AI models on private datasets</div>
+    <div id="e-row">
+      <span id="e-badge"><svg class="i" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg>Accepted · 2/2 matched</span>
+      <span id="e-cta">Start benchmarking <svg class="i" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></span>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    gsap.set(["#e-claim", "#e-badge", "#e-cta"], { opacity: 0 });
+
+    // the mark assembles: carbon shards slot in, the cobalt facet lands last
+    const shards = [["#e-p1", -90, 40], ["#e-p2", 110, 30], ["#e-p3", 60, 110], ["#e-p4", 0, -90]];
+    shards.forEach(([id, x, y], i) => {
+      tl.fromTo(id, { x, y, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.7, ease: "expo.out" }, 0.1 + i * 0.08);
+    });
+    tl.fromTo("#e-p5", { y: -140, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "expo.out" }, 0.75);
+    tl.fromTo("#e-word", { clipPath: "inset(0 100% 0 0)", x: -20 }, { clipPath: "inset(0 0% 0 0)", x: 0, duration: 0.55, ease: "power3.out" }, 1.1);
+    tl.fromTo("#e-claim", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, 1.75);
+    tl.fromTo("#e-badge", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.45, ease: "expo.out" }, 2.2);
+    tl.fromTo("#e-cta", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 2.35);
+
+    window.__timelines["endcard"] = tl;
+  </script>
+</template>

@@ -1,0 +1,184 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #0b0d14; font-family: "Geist", sans-serif; color: #eef0f5; }
+    #root .mono { font-family: "Geist Mono", monospace; font-variant-numeric: tabular-nums; }
+    #root .muted { color: #a3a9b8; }
+    #root svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    #f-all { position: absolute; inset: 0; }
+
+    .f-title { position: absolute; left: 100px; top: 84px; font-size: 72px; line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; white-space: nowrap; }
+    .f-title span { display: inline-block; margin-right: 0.22em; }
+    .f-title .bad { color: #e5484d; }
+    .f-title .ok { color: #4cc38a; }
+    .f-title .warn { color: #f5a524; }
+
+    #f-card { position: absolute; left: 100px; top: 190px; width: 900px; height: 830px; background: #11141c; border: 1.5px solid rgb(238 240 245 / 0.08); border-radius: 26px; }
+    #f-head { position: absolute; left: 40px; right: 40px; top: 36px; display: flex; align-items: center; justify-content: space-between; }
+    #f-head h2 { font-size: 34px; font-weight: 500; letter-spacing: -0.02em; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 9px; border: 1.5px solid; font-size: 20px; font-weight: 500; }
+    .badge .d { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .b-failed { color: #ff6b70; border-color: rgb(229 72 77 / 0.3); background: rgb(229 72 77 / 0.10); }
+    #f-bench { position: absolute; left: 40px; top: 90px; font-size: 22px; }
+    #f-why { position: absolute; left: 40px; right: 40px; top: 140px; border-radius: 16px; border: 1.5px solid rgb(229 72 77 / 0.3); background: rgb(229 72 77 / 0.08); padding: 20px 24px; }
+    #f-why b { display: flex; align-items: center; gap: 12px; font-size: 28px; font-weight: 500; color: #e5484d; }
+    #f-why p { margin-top: 10px; font-size: 24px; line-height: 1.4; color: #a3a9b8; }
+    .f-step { position: absolute; left: 40px; right: 40px; height: 100px; display: flex; gap: 20px; border-radius: 14px; }
+    .f-step .ic { position: relative; width: 40px; height: 40px; flex-shrink: 0; }
+    .f-step .ic svg { position: absolute; inset: 0; font-size: 40px; }
+    .f-step .txt { position: relative; flex: 1; }
+    .f-step .v { position: absolute; left: 0; right: 0; top: 0; }
+    .f-step b { display: block; font-size: 28px; font-weight: 500; }
+    .f-step p { font-size: 24px; color: #a3a9b8; margin-top: 6px; }
+    #f-s1 { top: 372px; } #f-s2 { top: 472px; } #f-s3 { top: 572px; }
+    .c-ok { color: #4cc38a; } .c-bad { color: #e5484d; } .c-cur { color: #3b82f6; }
+    #f-btn { position: absolute; left: 40px; right: 40px; top: 718px; height: 72px; border-radius: 14px; background: #2563eb; color: #fff; font-size: 26px; font-weight: 500; }
+    #f-btn span { position: absolute; left: 0; right: 0; top: 20px; text-align: center; }
+    #f-net { position: absolute; left: 40px; right: 40px; top: 590px; height: 200px; border-radius: 16px; border: 1.5px solid rgb(245 165 36 / 0.3); background: rgb(245 165 36 / 0.10); padding: 20px 24px; }
+    #f-net b { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 500; color: #f5a524; }
+    #f-net p { margin-top: 8px; font-size: 23px; color: #a3a9b8; }
+    #f-netbtn { position: absolute; left: 24px; top: 124px; width: 420px; height: 56px; border-radius: 12px; background: #2563eb; color: #fff; font-size: 22px; font-weight: 500; }
+    #f-netbtn span { position: absolute; left: 0; right: 0; top: 14px; text-align: center; }
+
+    .f-panel { position: absolute; left: 1060px; top: 250px; width: 760px; background: #11141c; border: 1.5px solid rgb(238 240 245 / 0.08); border-radius: 26px; padding: 36px; }
+    .f-panel .lab { font-size: 24px; color: #a3a9b8; }
+    .prow { display: flex; align-items: baseline; justify-content: space-between; padding: 22px 0; border-bottom: 1.5px solid rgb(238 240 245 / 0.08); font-size: 28px; }
+    .prow b { font-weight: 500; }
+    .prow .mono { font-size: 24px; color: #a3a9b8; }
+    #f-neq { margin-top: 26px; display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 500; color: #e5484d; }
+    #f-neq i { font-style: normal; font-size: 48px; line-height: 1; }
+    .log { margin-top: 18px; font-size: 26px; line-height: 1.6; }
+    .log .r { color: #ff6b70; }
+    .big { font-size: 64px; font-weight: 500; letter-spacing: -0.02em; margin-top: 8px; }
+    .note { margin-top: 18px; font-size: 26px; line-height: 1.4; color: #a3a9b8; }
+    .win { display: flex; gap: 48px; margin-top: 10px; }
+    .win div { font-size: 24px; color: #a3a9b8; }
+    .win b { display: block; font-size: 64px; font-weight: 500; color: #eef0f5; margin-top: 4px; }
+    #f-cursor { position: absolute; left: 0; top: 0; width: 54px; height: 54px; }
+  </style>
+  <div id="root" data-composition-id="failure" data-width="1920" data-height="1080">
+    <div id="f-all">
+      <div class="f-title" id="f-t1"><span>What</span><span>if</span><span>they</span><span class="bad">disagree?</span></div>
+      <div class="f-title" id="f-t2"><span>No</span><span>match,</span><span>no</span><span class="bad">payout</span></div>
+      <div class="f-title" id="f-t3"><span>Miss</span><span>a</span><span>deadline,</span><span>same</span><span>outcome</span></div>
+      <div class="f-title" id="f-t4"><span class="warn">Wrong</span><span class="warn">network?</span><span>One</span><span>click</span></div>
+      <div class="f-title" id="f-t5"><span>Your</span><span>escrow</span><span>comes</span><span>back</span><span class="ok">in</span><span class="ok">full</span></div>
+
+      <div id="f-card">
+        <div id="f-head"><h2>SmolLM2-135M-Instruct</h2><span class="badge b-failed"><span class="d"></span>Failed</span></div>
+        <div id="f-bench" class="muted">Worker scoring example v1.0.0</div>
+        <div id="f-why">
+          <b><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></svg>Providers disagreed on results</b>
+          <p>Both providers revealed results that matched their own commitments but not each other, so the contract blocked payment. No score was accepted.</p>
+        </div>
+        <div class="f-step" id="f-s1"><span class="ic"><svg class="i c-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg></span><div class="txt"><div class="v"><b>Results committed and revealed</b><p class="mono" style="font-size: 23px">Commits 2/2 · Reveals 2/2</p></div></div></div>
+        <div class="f-step" id="f-s2"><span class="ic"><svg class="i c-bad" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></svg></span><div class="txt"><div class="v"><b>Failed</b><p>No result was accepted. Payment to providers is blocked.</p></div></div></div>
+        <div class="f-step" id="f-s3"><span class="ic"><svg class="i c-cur" id="f-s3-cur" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="1" /></svg><svg class="i c-ok" id="f-s3-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg></span>
+          <div class="txt"><div class="v" id="f-s3-a"><b>Refund available</b><p>The funding wallet can reclaim the job price.</p></div><div class="v" id="f-s3-b"><b class="c-ok">Refund confirmed</b><p>The contract returned the job price to the funding wallet.</p></div></div></div>
+        <div id="f-btn"><span id="f-b1">Refund job</span><span id="f-b2">Approve in your wallet…</span></div>
+        <div id="f-net">
+          <b><svg class="i" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg>Wrong network</b>
+          <p>Your wallet is on chain 1. JMAC only supports JMAC Local (Anvil) (chain 31337).</p>
+          <div id="f-netbtn"><span id="f-n1">Switch to JMAC Local (Anvil)</span><span id="f-n2">Approve the switch in your wallet…</span></div>
+        </div>
+      </div>
+
+      <div class="f-panel" id="f-p1">
+        <div class="lab">Revealed on-chain</div>
+        <div class="prow"><b>Provider A</b><span>2 of 3</span><span class="mono">reveal 0x76ca3f…21d508</span></div>
+        <div class="prow"><b>Provider B</b><span>2 of 3</span><span class="mono">reveal 0x2edb7d…9e1e36</span></div>
+        <div id="f-neq"><i>≠</i>Same count, different ordered predictions</div>
+      </div>
+      <div class="f-panel" id="f-p2">
+        <div class="lab">Contract</div>
+        <div class="log mono" id="f-log1">claim A<br /><span class="r">reverted: Job not complete</span></div>
+        <div class="note">Same score isn't enough. The digests must match.</div>
+      </div>
+      <div class="f-panel" id="f-p3">
+        <div class="lab">Deadlines</div>
+        <div class="win"><div>Commit window<b class="mono">5m</b></div><div>Reveal window<b class="mono">2.5m</b></div></div>
+        <div class="log mono" id="f-log2">late commit B<br /><span class="r">reverted: Commit deadline passed</span></div>
+      </div>
+      <div class="f-panel" id="f-p4">
+        <div class="lab">Refund confirmed</div>
+        <div class="big mono c-ok">+0.0005 ETH</div>
+        <div class="note">Back to <span class="mono">0x709979…dc79C8</span>. Neither provider was paid.</div>
+      </div>
+    </div>
+    <svg id="f-cursor" viewBox="0 0 24 24"><path d="M4 2.5 4 19.5 8.6 15.3 11.6 22 14.7 20.6 11.8 14 18 14Z" fill="#eef0f5" stroke="#0b0d14" stroke-width="1.4" stroke-linejoin="round" /></svg>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const W = (sel) => gsap.utils.toArray(`${sel} span`);
+    const titleIn = (sel, at) => tl.fromTo(W(sel), { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: 0.067, ease: "power2.out" }, at);
+    const titleOut = (sel, at) => tl.to(W(sel), { opacity: 0, filter: "blur(8px)", duration: 0.18, stagger: 0.03, ease: "power3.in" }, at);
+    const panelIn = (sel, at) => tl.fromTo(sel, { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.6, ease: "expo.out" }, at);
+    const panelOut = (sel, at) => tl.to(sel, { opacity: 0, x: -30, duration: 0.22, ease: "power3.in" }, at);
+    const typeIn = (sel, at) => tl.fromTo(sel, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.55, ease: "steps(16)" }, at);
+    const click = (sel, at) => {
+      tl.to(sel, { scale: 0.97, duration: 0.07, ease: "power2.out" }, at);
+      tl.to(sel, { scale: 1, duration: 0.14, ease: "power2.out" }, at + 0.07);
+    };
+
+    gsap.set([".f-title span", ".f-panel", "#f-s3-done", "#f-s3-b", "#f-b2", "#f-net", "#f-n2", "#f-neq", "#f-p1 .prow"], { opacity: 0 });
+    gsap.set("#f-cursor", { x: 700, y: 1160 });
+
+    // disagreement
+    tl.fromTo("#f-card", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" }, 0.05);
+    titleIn("#f-t1", 0.3);
+    panelIn("#f-p1", 0.6);
+    tl.fromTo("#f-p1 .prow", { opacity: 0 }, { opacity: 1, duration: 0.25, stagger: 0.35 }, 1.0);
+    tl.fromTo("#f-neq", { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.45, ease: "expo.out" }, 1.9);
+    tl.fromTo("#f-why", { borderColor: "rgba(229,72,77,0.3)" }, { borderColor: "rgba(229,72,77,0.8)", duration: 0.3 }, 2.0);
+
+    // payout blocked
+    titleOut("#f-t1", 3.6);
+    panelOut("#f-p1", 3.6);
+    titleIn("#f-t2", 3.85);
+    panelIn("#f-p2", 3.95);
+    typeIn("#f-log1", 4.2);
+    tl.fromTo("#f-s2", { backgroundColor: "rgba(229,72,77,0)" }, { backgroundColor: "rgba(229,72,77,0.10)", duration: 0.3 }, 4.3);
+
+    // deadlines
+    titleOut("#f-t2", 6.3);
+    panelOut("#f-p2", 6.3);
+    tl.to("#f-s2", { backgroundColor: "rgba(229,72,77,0)", duration: 0.3 }, 6.3);
+    titleIn("#f-t3", 6.55);
+    panelIn("#f-p3", 6.65);
+    typeIn("#f-log2", 7.05);
+
+    // wrong network nod
+    titleOut("#f-t3", 8.1);
+    panelOut("#f-p3", 8.1);
+    titleIn("#f-t4", 8.3);
+    tl.to(["#f-btn", "#f-s3"], { opacity: 0, duration: 0.15 }, 8.3);
+    tl.fromTo("#f-net", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 8.4);
+    tl.to("#f-cursor", { x: 370, y: 922, duration: 0.6, ease: "power2.inOut" }, 8.55);
+    click("#f-netbtn", 9.2);
+    tl.set("#f-n1", { opacity: 0 }, 9.25);
+    tl.set("#f-n2", { opacity: 1 }, 9.25);
+    tl.to("#f-net", { opacity: 0, y: -10, duration: 0.2, ease: "power3.in" }, 9.75);
+    tl.to(["#f-btn", "#f-s3"], { opacity: 1, duration: 0.2 }, 9.9);
+
+    // refund
+    titleOut("#f-t4", 10);
+    titleIn("#f-t5", 10.25);
+    tl.to("#f-cursor", { x: 560, y: 948, duration: 0.4, ease: "power2.inOut" }, 10.05);
+    click("#f-btn", 10.5);
+    tl.set("#f-b1", { opacity: 0 }, 10.55);
+    tl.set("#f-b2", { opacity: 1 }, 10.55);
+    tl.to("#f-cursor", { x: 820, y: 1160, duration: 0.5, ease: "power2.in" }, 10.7);
+    tl.to("#f-s3-cur", { opacity: 0, duration: 0.12 }, 11.25);
+    tl.fromTo("#f-s3-done", { opacity: 0, scale: 0.5, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out" }, 11.25);
+    tl.to("#f-s3-a", { opacity: 0, duration: 0.12 }, 11.25);
+    tl.fromTo("#f-s3-b", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 11.35);
+    tl.to("#f-btn", { opacity: 0, duration: 0.2 }, 11.25);
+    panelIn("#f-p4", 11.4);
+
+    // whip up into the progress ledger
+    tl.to("#f-all", { y: -140, opacity: 0, filter: "blur(12px)", duration: 0.25, ease: "power3.in" }, 13.25);
+
+    window.__timelines["failure"] = tl;
+  </script>
+</template>

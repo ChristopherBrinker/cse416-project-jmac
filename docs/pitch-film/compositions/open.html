@@ -1,0 +1,213 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f5f7fa; font-family: "Geist", sans-serif; color: #111827; }
+    #root .mono { font-family: "Geist Mono", monospace; font-variant-numeric: tabular-nums; }
+    #root svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    #o-stage { position: absolute; inset: 0; }
+
+    /* hook titles */
+    .o-title { position: absolute; left: 120px; top: 330px; width: 900px; font-size: 88px; line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; }
+    .o-title span { display: inline-block; margin-right: 0.22em; }
+    .o-title .accent { color: #1558f5; }
+
+    /* the one card that travels: benchmark item -> unverified score -> receipt */
+    #o-card { position: absolute; left: 1140px; top: 214px; width: 660px; height: 690px; background: #fff; border: 1.5px solid rgb(17 24 39 / 0.08); border-radius: 26px; box-shadow: 0 16px 48px rgb(17 24 39 / 0.08); }
+    .o-head { position: absolute; left: 33px; right: 33px; top: 26px; height: 52px; display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 500; }
+    .o-head .muted { color: #4b5565; }
+    #o-headrule { position: absolute; left: 33px; right: 33px; top: 92px; height: 1.5px; background: rgb(17 24 39 / 0.08); }
+    #o-code { position: absolute; left: 33px; top: 128px; font-size: 28px; line-height: 1.75; white-space: pre; color: #111827; }
+    #o-code .k { color: #4b5565; }
+    #o-code .key { color: #111827; background: rgb(21 88 245 / 0.10); border-radius: 6px; }
+    .o-badge { position: absolute; right: 33px; top: 36px; display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px; border-radius: 9px; font-size: 18px; font-weight: 500; border: 1.5px solid; }
+    #o-badge-unv { color: #4b5565; border-color: rgb(17 24 39 / 0.14); background: #eceff4; }
+    #o-badge-ok { color: #15803d; border-color: rgb(22 163 74 / 0.25); background: rgb(22 163 74 / 0.10); }
+    #o-score { position: absolute; left: 33px; top: 124px; font-size: 56px; line-height: 1; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .o-sub { position: absolute; left: 33px; top: 196px; font-size: 18px; color: #4b5565; font-variant-numeric: tabular-nums; }
+    #o-chain { position: absolute; right: 33px; top: 150px; font-size: 18px; color: #4b5565; }
+    #o-checks { position: absolute; left: 33px; right: 33px; top: 252px; background: rgb(236 239 244 / 0.6); border: 1.5px solid rgb(17 24 39 / 0.08); border-radius: 14px; padding: 18px; display: grid; gap: 12px; font-size: 18px; line-height: 1.4; }
+    #o-checks div { display: flex; gap: 11px; align-items: flex-start; }
+    #o-checks svg { color: #16a34a; font-size: 22px; margin-top: 1px; }
+    #o-rows { position: absolute; left: 33px; right: 33px; top: 482px; border-top: 1.5px solid rgb(17 24 39 / 0.08); padding-top: 18px; display: grid; gap: 11px; font-size: 18px; }
+    #o-rows div { display: flex; justify-content: space-between; }
+    #o-rows dt { color: #4b5565; }
+    #o-unk { position: absolute; left: 33px; right: 33px; top: 262px; display: grid; gap: 0; font-size: 22px; }
+    #o-unk div { display: flex; justify-content: space-between; padding: 18px 0; border-bottom: 1.5px solid rgb(17 24 39 / 0.08); }
+    #o-unk dt { color: #4b5565; }
+    #o-unk dd { color: #4b5565; }
+    #o-foot { position: absolute; left: 33px; right: 33px; top: 640px; font-size: 16px; color: #4b5565; }
+
+    /* leaked copies */
+    .o-copy { position: absolute; left: 1140px; top: 214px; width: 660px; height: 420px; background: #fff; border: 1.5px solid rgb(17 24 39 / 0.10); border-radius: 26px; padding: 36px 33px; font-size: 28px; line-height: 1.75; white-space: pre; color: #4b5565; }
+
+    /* landing page around the card */
+    #o-header { position: absolute; left: 0; right: 0; top: 0; height: 104px; border-bottom: 1.5px solid rgb(17 24 39 / 0.08); }
+    #o-brand { position: absolute; left: 120px; top: 32px; display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 500; letter-spacing: -0.01em; }
+    #o-brand img { height: 40px; width: auto; }
+    #o-nav { position: absolute; right: 120px; top: 30px; display: flex; gap: 14px; font-size: 21px; font-weight: 500; }
+    #o-nav span { padding: 10px 20px; border-radius: 12px; border: 1.5px solid rgb(17 24 39 / 0.14); background: #fff; }
+    #o-h1 { position: absolute; left: 120px; top: 290px; width: 980px; font-size: 92px; line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; }
+    #o-h1 span { display: inline-block; margin-right: 0.22em; }
+    #o-lede { position: absolute; left: 120px; top: 520px; width: 860px; font-size: 28px; line-height: 1.6; color: #4b5565; }
+    #o-cta { position: absolute; left: 120px; top: 730px; width: 330px; height: 68px; border-radius: 14px; background: #1558f5; color: #fff; display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 23px; font-weight: 500; }
+    #o-signin { position: absolute; left: 470px; top: 730px; width: 150px; height: 68px; border-radius: 14px; background: #fff; border: 1.5px solid rgb(17 24 39 / 0.14); display: flex; align-items: center; justify-content: center; font-size: 23px; font-weight: 500; }
+    #o-flood { position: absolute; left: 120px; top: 730px; width: 330px; height: 68px; border-radius: 14px; background: #1558f5; }
+    #o-cursor { position: absolute; left: 0; top: 0; width: 54px; height: 54px; }
+  </style>
+  <div id="root" data-composition-id="open" data-width="1920" data-height="1080">
+    <div id="o-stage">
+      <!-- landing chrome -->
+      <div id="o-header">
+        <div id="o-brand"><img src="assets/logo.svg" alt="" />Private by JMAC</div>
+        <div id="o-nav"><span>Sign in</span></div>
+      </div>
+      <h1 id="o-h1"><span>Benchmark</span><span>AI</span><span>models</span><br /><span>on</span><span>private</span><span>datasets</span></h1>
+      <p id="o-lede">Two independent providers evaluate your pinned model off-chain, commit salted prediction digests, and settle on-chain. Your questions and answer keys stay private.</p>
+      <div id="o-cta">Start benchmarking <svg class="i" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></div>
+      <div id="o-signin">Sign in</div>
+
+      <!-- hook titles -->
+      <div class="o-title" id="o-ta"><span>Public</span><span>benchmarks</span><span>leak</span><span>into</span><span>training</span><span>data</span></div>
+      <div class="o-title" id="o-tb"><span>Private</span><span>ones</span><span>ask</span><span>you</span><span>to</span><span class="accent">trust</span><span>one</span><span>host</span></div>
+
+      <!-- leaked copies -->
+      <div class="o-copy mono" id="o-c1">{
+  "item_id": "arithmetic",
+  "prompt": "What is 2 + 2?",
+  "choices": ["3", "4", "5"],
+  "correct_choice": 1
+}</div>
+      <div class="o-copy mono" id="o-c2">{
+  "item_id": "arithmetic",
+  "prompt": "What is 2 + 2?",
+  "choices": ["3", "4", "5"],
+  "correct_choice": 1
+}</div>
+      <div class="o-copy mono" id="o-c3">{
+  "item_id": "arithmetic",
+  "prompt": "What is 2 + 2?",
+  "choices": ["3", "4", "5"],
+  "correct_choice": 1
+}</div>
+      <div class="o-copy mono" id="o-c4">{
+  "item_id": "arithmetic",
+  "prompt": "What is 2 + 2?",
+  "choices": ["3", "4", "5"],
+  "correct_choice": 1
+}</div>
+      <div class="o-copy mono" id="o-c5">{
+  "item_id": "arithmetic",
+  "prompt": "What is 2 + 2?",
+  "choices": ["3", "4", "5"],
+  "correct_choice": 1
+}</div>
+      <div class="o-copy mono" id="o-c6">{
+  "item_id": "arithmetic",
+  "prompt": "What is 2 + 2?",
+  "choices": ["3", "4", "5"],
+  "correct_choice": 1
+}</div>
+
+      <!-- the travelling card -->
+      <div id="o-card" data-layout-allow-overlap>
+        <div class="o-head" id="o-h-file"><svg class="i muted" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></svg><span class="mono">benchmark.json</span></div>
+        <div class="o-head" id="o-h-host"><svg class="i muted" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2" /><rect width="20" height="8" x="2" y="14" rx="2" /><path d="M6 6h.01" /><path d="M6 18h.01" /></svg>Result from one compute host</div>
+        <div class="o-head" id="o-h-rec"><svg class="i muted" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" /><path d="M14 8H8" /><path d="M16 12H8" /><path d="M13 16H8" /></svg>Evaluation receipt</div>
+        <div id="o-headrule"></div>
+        <div id="o-code" class="mono">{
+  <span class="k">"item_id":</span> "arithmetic",
+  <span class="k">"prompt":</span> "What is 2 + 2?",
+  <span class="k">"choices":</span> ["3", "4", "5"],
+  <span class="key"><span class="k">"correct_choice":</span> 1</span>
+}</div>
+        <span class="o-badge" id="o-badge-unv">Unverified</span>
+        <span class="o-badge" id="o-badge-ok"><svg class="i" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg>Accepted · 2/2 matched</span>
+        <div id="o-score">66.7%</div>
+        <div class="o-sub" id="o-sub-host">No way to check how it was produced</div>
+        <div class="o-sub" id="o-sub-rec">Accuracy 0.667 · 2 of 3 items correct · 0.0005 ETH escrow settled</div>
+        <div id="o-chain" class="mono">chain 31337</div>
+        <dl id="o-unk">
+          <div><dt>Which model ran</dt><dd>unknown</dd></div>
+          <div><dt>Which questions</dt><dd>unknown</dd></div>
+          <div><dt>Did it see the answer key</dt><dd>unknown</dd></div>
+          <div><dt>Proof</dt><dd>none</dd></div>
+        </dl>
+        <div id="o-checks">
+          <div id="o-ck1"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg><span>Spec hash recomputed from benchmark SHA-256 and model ID matches contract</span></div>
+          <div id="o-ck2"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg><span>Completion transaction emitted this job's JobComplete event</span></div>
+          <div id="o-ck3"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg><span>Two independent providers revealed identical ordered prediction digests</span></div>
+        </div>
+        <dl id="o-rows">
+          <div><dt>Model</dt><dd>SmolLM2-135M-Instruct</dd></div>
+          <div><dt>Benchmark SHA-256</dt><dd class="mono">dc01d803…47c08c</dd></div>
+          <div><dt>Spec hash</dt><dd class="mono">0x051bd1…0a342</dd></div>
+          <div><dt>Output digest</dt><dd class="mono">0xbe98b0…35898</dd></div>
+        </dl>
+        <div id="o-foot">Questions, answer keys, and per-item predictions never reach the chain</div>
+      </div>
+
+      <div id="o-flood"></div>
+    </div>
+    <svg id="o-cursor" viewBox="0 0 24 24"><path d="M4 2.5 4 19.5 8.6 15.3 11.6 22 14.7 20.6 11.8 14 18 14Z" fill="#111827" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" /></svg>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const words = (sel) => gsap.utils.toArray(`${sel} span`);
+    const blurIn = (sel, at, gap = 0.067) =>
+      tl.fromTo(words(sel), { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: gap, ease: "power2.out" }, at);
+    const blurOut = (sel, at) =>
+      tl.to(words(sel), { opacity: 0, filter: "blur(8px)", duration: 0.18, stagger: 0.03, ease: "power3.in" }, at);
+
+    // initial states (frame 0 shows the benchmark item)
+    gsap.set(["#o-header", "#o-h1 span", "#o-lede", "#o-cta", "#o-signin", "#o-flood", "#o-h-host", "#o-h-rec", "#o-badge-unv", "#o-badge-ok", "#o-score", "#o-sub-host", "#o-unk div", "#o-sub-rec", "#o-chain", "#o-checks", "#o-rows div", "#o-foot", ".o-copy", "#o-ta span", "#o-tb span"], { opacity: 0 });
+    gsap.set("#o-cursor", { x: 1760, y: 1160 });
+
+    // beat 1: public benchmarks leak
+    tl.fromTo("#o-ta span", { opacity: 0.0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: 0.067, ease: "power2.out" }, 0.05);
+    const spots = [
+      [-1040, -250, -6], [-560, 470, 4], [-1080, 520, 3], [70, -360, 5], [40, 560, -4], [-470, -420, -3],
+    ];
+    spots.forEach(([x, y, r], i) => {
+      tl.fromTo(`#o-c${i + 1}`, { x: 0, y: 0, rotation: 0, scale: 1, opacity: 0 }, { x, y, rotation: r, scale: 0.46, opacity: 0.55, duration: 0.9, ease: "expo.out" }, 1.25 + i * 0.06);
+    });
+    blurOut("#o-ta", 2.85);
+    tl.to(".o-copy", { x: 0, y: 0, rotation: 0, scale: 1, opacity: 0, duration: 0.42, ease: "power3.in", stagger: 0.03 }, 2.9);
+
+    // beat 2: one host, no proof
+    tl.to(["#o-code", "#o-h-file"], { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power3.in" }, 3.3);
+    blurIn("#o-tb", 3.45);
+    tl.fromTo(["#o-h-host", "#o-score", "#o-sub-host", "#o-badge-unv"], { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, stagger: 0.08, ease: "power2.out" }, 3.6);
+    tl.fromTo("#o-unk div", { opacity: 0 }, { opacity: 1, duration: 0.2, stagger: 0.18 }, 4.0);
+    blurOut("#o-tb", 5.7);
+
+    // beat 3: the landing page builds around the same card
+    tl.fromTo("#o-header", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 6.0);
+    blurIn("#o-h1", 6.05);
+    tl.to(["#o-h-host", "#o-sub-host", "#o-badge-unv", "#o-unk div"], { opacity: 0, duration: 0.15, ease: "power3.in" }, 6.1);
+    tl.fromTo("#o-h-rec", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18 }, 6.25);
+    tl.fromTo("#o-badge-ok", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.45, ease: "expo.out" }, 6.45);
+    tl.fromTo(["#o-sub-rec", "#o-chain"], { opacity: 0 }, { opacity: 1, duration: 0.25 }, 6.6);
+    tl.fromTo("#o-lede", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power2.out" }, 6.7);
+    tl.fromTo("#o-checks", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 6.85);
+    ["#o-ck1", "#o-ck2", "#o-ck3"].forEach((id, i) => {
+      tl.fromTo(`${id} svg`, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "expo.out" }, 7.0 + i * 0.28);
+      tl.fromTo(`${id} span`, { opacity: 0.25 }, { opacity: 1, duration: 0.2 }, 7.0 + i * 0.28);
+    });
+    tl.fromTo(["#o-cta", "#o-signin"], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "expo.out" }, 7.2);
+    tl.fromTo("#o-rows div", { opacity: 0 }, { opacity: 1, duration: 0.2, stagger: 0.07 }, 7.9);
+    tl.fromTo("#o-foot", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 8.3);
+
+    // beat 4: click Start benchmarking, zoom through it
+    tl.to("#o-cursor", { x: 300, y: 768, duration: 0.95, ease: "power2.inOut" }, 9.55);
+    tl.to("#o-cta", { scale: 0.96, duration: 0.08, ease: "power2.out" }, 10.55);
+    tl.to("#o-cta", { scale: 1, duration: 0.14, ease: "power2.out" }, 10.63);
+    tl.set("#o-stage", { transformOrigin: "285px 764px" }, 0);
+    tl.to("#o-stage", { scale: 1.7, duration: 0.6, ease: "power2.inOut" }, 10.75);
+    tl.to("#o-cursor", { opacity: 0, duration: 0.15 }, 10.8);
+    tl.set("#o-flood", { opacity: 1 }, 11.3);
+    tl.fromTo("#o-flood", { scale: 1 }, { scale: 30, duration: 0.45, ease: "power3.in" }, 11.3);
+
+    window.__timelines["open"] = tl;
+  </script>
+</template>

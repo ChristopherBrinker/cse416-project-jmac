@@ -1,0 +1,164 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f5f7fa; font-family: "Geist", sans-serif; color: #111827; }
+    #root .mono { font-family: "Geist Mono", monospace; font-variant-numeric: tabular-nums; }
+    #root .muted { color: #4b5565; }
+    #root svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+    .r-title { position: absolute; left: 100px; top: 300px; width: 560px; font-size: 72px; line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; }
+    .r-title span { display: inline-block; margin-right: 0.22em; }
+    .r-title .ok { color: #16a34a; }
+    .r-title .accent { color: #1558f5; }
+    .r-sub { position: absolute; left: 100px; top: 640px; width: 540px; font-size: 30px; line-height: 1.4; color: #4b5565; }
+
+    #r-cam { position: absolute; left: 700px; top: 60px; width: 1120px; }
+    #r-card { position: relative; width: 1120px; height: 1660px; border-radius: 26px; border: 2px solid rgb(22 163 74 / 0.30); background: #eef4f1; padding: 40px 44px; font-size: 26px; }
+    #r-head { display: flex; align-items: center; justify-content: space-between; }
+    #r-head h3 { display: flex; align-items: center; gap: 14px; font-size: 32px; font-weight: 500; }
+    .r-badge { display: inline-flex; align-items: center; gap: 9px; padding: 6px 14px; border-radius: 10px; border: 1.5px solid rgb(17 24 39 / 0.14); background: #fff; font-size: 23px; font-weight: 500; }
+    #r-score { margin-top: 34px; font-size: 92px; line-height: 1; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    #r-acc { margin-top: 18px; }
+    #r-honest { margin-top: 12px; line-height: 1.45; }
+    #r-checks { margin-top: 26px; background: #fff; border: 1.5px solid rgb(22 163 74 / 0.25); border-radius: 16px; padding: 22px 24px; display: grid; gap: 16px; }
+    .r-ck { display: flex; gap: 14px; align-items: flex-start; line-height: 1.35; }
+    .r-ck .ic { position: relative; width: 30px; height: 30px; flex-shrink: 0; margin-top: 1px; }
+    .r-ck .ic svg { position: absolute; inset: 0; font-size: 30px; }
+    .r-ck .pend { color: #9aa1ad; }
+    .r-ck .done { color: #16a34a; }
+    #r-dl { margin-top: 30px; display: grid; gap: 12px; }
+    .r-row { display: grid; grid-template-columns: 270px 1fr; align-items: center; padding: 4px 10px; margin: 0 -10px; border-radius: 10px; }
+    .r-row dt { color: #4b5565; }
+    .r-row dd { display: flex; align-items: center; gap: 12px; }
+    .r-row dd svg { color: #4b5565; font-size: 24px; }
+    #r-provs-lab { margin-top: 34px; font-weight: 500; }
+    .r-prov { margin-top: 12px; border: 1.5px solid rgb(17 24 39 / 0.10); border-radius: 14px; padding: 16px 20px; background: rgb(255 255 255 / 0.6); }
+    .r-prov .top { display: flex; align-items: center; gap: 12px; font-weight: 500; }
+    .r-prov .w { margin-top: 8px; display: flex; gap: 12px; }
+    .tag { display: inline-flex; align-items: center; padding: 3px 12px; border-radius: 9px; border: 1.5px solid rgb(17 24 39 / 0.14); font-size: 21px; font-weight: 500; background: #fff; }
+    .tag.claimed { background: #eceff4; border-color: transparent; }
+    .r-claimbox { position: relative; display: inline-block; width: 230px; height: 36px; vertical-align: middle; }
+    .r-claimbox .tag { position: absolute; left: 0; top: 0; }
+    #r-claims { position: relative; margin-top: 16px; height: 76px; line-height: 1.45; }
+    #r-claims p { position: absolute; left: 0; right: 0; top: 0; }
+    #r-foot { margin-top: 26px; border-top: 1.5px solid rgb(17 24 39 / 0.10); padding-top: 18px; line-height: 1.45; }
+    #r-foot span { border-radius: 8px; padding: 2px 4px; margin: -2px -4px; }
+    #r-dip { position: absolute; inset: 0; background: #0b0d14; }
+  </style>
+  <div id="root" data-composition-id="receipt" data-width="1920" data-height="1080">
+    <div class="r-title" id="r-t1"><span>Your</span><span>browser</span><span>re-checks</span><span>the</span><span class="accent">contract</span></div>
+    <div class="r-sub" id="r-s1">It doesn't take the app's own database at its word</div>
+    <div class="r-title" id="r-t2"><span>Every</span><span>number</span><span>traces</span><span>to</span><span>a</span><span class="accent">hash</span></div>
+    <div class="r-title" id="r-t3"><span>Both</span><span>providers</span><span>paid,</span><span class="ok">50/50</span></div>
+    <div class="r-title" id="r-t4"><span>Nothing</span><span>private</span><span>touches</span><span>the</span><span class="accent">chain</span></div>
+    <div class="r-sub" id="r-s4">No questions, answer keys or per-item scores in the receipt or on-chain</div>
+
+    <div id="r-cam">
+      <section id="r-card">
+        <div id="r-head">
+          <h3><svg class="i muted" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" /><path d="M14 8H8" /><path d="M16 12H8" /><path d="M13 16H8" /></svg>Evaluation receipt</h3>
+          <span class="r-badge"><svg class="i" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg>Accepted: both providers matched</span>
+        </div>
+        <div id="r-score">66.7%</div>
+        <div id="r-acc" class="muted">Accuracy 0.667 on the worker's 0–1 scale · 2 of 3 items correct</div>
+        <div id="r-honest" class="muted">Both assigned providers revealed the same digest of their ordered predictions and the same count. This shows agreement between two providers; it does not prove either ran the model honestly.</div>
+        <ul id="r-checks">
+          <li class="r-ck" id="r-ck1"><span class="ic"><svg class="i pend" viewBox="0 0 24 24" stroke-dasharray="3 3"><circle cx="12" cy="12" r="10" /></svg><svg class="i done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg></span><span class="t">Spec hash recomputed from the benchmark SHA-256 and model ID matches the contract</span></li>
+          <li class="r-ck" id="r-ck2"><span class="ic"><svg class="i pend" viewBox="0 0 24 24" stroke-dasharray="3 3"><circle cx="12" cy="12" r="10" /></svg><svg class="i done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg></span><span class="t">Completion transaction emitted this job's JobComplete event</span></li>
+          <li class="r-ck" id="r-ck3"><span class="ic"><svg class="i pend" viewBox="0 0 24 24" stroke-dasharray="3 3"><circle cx="12" cy="12" r="10" /></svg><svg class="i done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg></span><span class="t">Dashboard score matches the on-chain count</span></li>
+        </ul>
+        <dl id="r-dl">
+          <div class="r-row"><dt>Benchmark</dt><dd>Worker scoring example v1.0.0</dd></div>
+          <div class="r-row" id="r-h1"><dt>Benchmark SHA-256</dt><dd><span class="mono">dc01d803…47c08c</span><svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></dd></div>
+          <div class="r-row"><dt>Model</dt><dd>SmolLM2-135M-Instruct</dd></div>
+          <div class="r-row" id="r-h2"><dt>Model revision</dt><dd><span class="mono">12fd25f7…380bac</span><svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></dd></div>
+          <div class="r-row" id="r-h3"><dt>Spec hash</dt><dd><span class="mono">0x051bd1…0a342</span><svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></dd></div>
+          <div class="r-row" id="r-h4"><dt>Output digest</dt><dd><span class="mono">0xbe98b0…35898</span><svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></dd></div>
+          <div class="r-row" id="r-h5"><dt>Completion tx</dt><dd><span class="mono">0x9d76e5…4e452a</span><svg class="i" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></dd></div>
+          <div class="r-row"><dt>Contract</dt><dd><span class="mono">0x5FbDB2…180aa3</span><span class="muted">on JMAC Local (Anvil) (chain 31337)</span></dd></div>
+        </dl>
+        <div id="r-provs-lab">Providers</div>
+        <div class="r-prov">
+          <div class="top">Provider A <span class="tag">Committed</span><span class="tag">Revealed</span><span class="r-claimbox"><span class="tag" id="r-a-un">Payment unclaimed</span><span class="tag claimed" id="r-a-cl">Payment claimed</span></span></div>
+          <div class="w"><span class="muted">Wallet</span><span class="mono">0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC</span></div>
+        </div>
+        <div class="r-prov">
+          <div class="top">Provider B <span class="tag">Committed</span><span class="tag">Revealed</span><span class="r-claimbox"><span class="tag" id="r-b-un">Payment unclaimed</span><span class="tag claimed" id="r-b-cl">Payment claimed</span></span></div>
+          <div class="w"><span class="muted">Wallet</span><span class="mono">0x90F79bf6EB2c4f870365E785982E1f101E93b906</span></div>
+        </div>
+        <div id="r-claims" class="muted">
+          <p id="r-cl0">The result was accepted when both reveals matched. Provider payment claims are separate: 0 of 2 providers have claimed their share so far.</p>
+          <p id="r-cl1">The result was accepted when both reveals matched. Provider payment claims are separate: 1 of 2 providers have claimed their share so far.</p>
+          <p id="r-cl2">The result was accepted when both reveals matched. Provider payment claims are separate: 2 of 2 providers have claimed their share so far.</p>
+        </div>
+        <p id="r-foot" class="muted" data-hold><span id="r-foot-hl">This receipt contains no benchmark questions, answer keys, prediction files, or per-item results.</span> The output digest is keyed by a secret derived from the benchmark, so it reveals nothing about the predictions.</p>
+      </section>
+    </div>
+    <div id="r-dip"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const W = (sel) => gsap.utils.toArray(`${sel} span`);
+    const titleIn = (sel, at) => tl.fromTo(W(sel), { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, stagger: 0.067, ease: "power2.out" }, at);
+    const titleOut = (sel, at) => tl.to(W(sel), { opacity: 0, filter: "blur(8px)", duration: 0.18, stagger: 0.03, ease: "power3.in" }, at);
+    const subIn = (sel, at) => tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, at);
+    const subOut = (sel, at) => tl.to(sel, { opacity: 0, duration: 0.18, ease: "power3.in" }, at);
+
+    gsap.set([".r-title span", ".r-sub", ".r-ck .done", "#r-a-cl", "#r-b-cl", "#r-cl1", "#r-cl2", "#r-dip"], { opacity: 0 });
+    gsap.set(".r-ck .t", { opacity: 0.4 });
+
+    // receipt rises out of the flood; the score counts up
+    tl.fromTo("#r-cam", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.8, ease: "expo.out" }, 0);
+    const score = { v: 0 };
+    tl.fromTo(score, { v: 0 }, { v: 66.7, duration: 0.9, ease: "power3.out", onUpdate: () => {
+      const el = document.querySelector("#r-score");
+      if (el) el.textContent = `${score.v.toFixed(1)}%`;
+    } }, 0.2);
+
+    // three live checks
+    titleIn("#r-t1", 0.7);
+    subIn("#r-s1", 1.3);
+    ["#r-ck1", "#r-ck2", "#r-ck3"].forEach((id, i) => {
+      const at = 1.7 + i * 0.75;
+      tl.to(`${id} .pend`, { opacity: 0, duration: 0.12 }, at);
+      tl.fromTo(`${id} .done`, { opacity: 0, scale: 0.5, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out" }, at);
+      tl.to(`${id} .t`, { opacity: 1, duration: 0.2 }, at);
+    });
+
+    // camera down through the hashes
+    titleOut("#r-t1", 4.3);
+    subOut("#r-s1", 4.3);
+    tl.to("#r-cam", { y: -430, duration: 0.7, ease: "power2.inOut" }, 4.45);
+    titleIn("#r-t2", 4.75);
+    ["#r-h1", "#r-h2", "#r-h3", "#r-h4", "#r-h5"].forEach((id, i) => {
+      const at = 5.2 + i * 0.32;
+      tl.to(id, { backgroundColor: "rgba(21,88,245,0.10)", duration: 0.15 }, at);
+      tl.to(id, { backgroundColor: "rgba(21,88,245,0)", duration: 0.4 }, at + 0.3);
+    });
+
+    // payments claimed
+    titleOut("#r-t2", 7.1);
+    titleIn("#r-t3", 7.35);
+    tl.set("#r-a-un", { opacity: 0 }, 7.8);
+    tl.fromTo("#r-a-cl", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out" }, 7.8);
+    tl.set("#r-cl0", { opacity: 0 }, 7.8);
+    tl.set("#r-cl1", { opacity: 1 }, 7.8);
+    tl.set("#r-b-un", { opacity: 0 }, 8.3);
+    tl.fromTo("#r-b-cl", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out" }, 8.3);
+    tl.set("#r-cl1", { opacity: 0 }, 8.3);
+    tl.set("#r-cl2", { opacity: 1 }, 8.3);
+
+    // privacy footer
+    titleOut("#r-t3", 9.6);
+    tl.to("#r-cam", { y: -690, duration: 0.6, ease: "power2.inOut" }, 9.7);
+    titleIn("#r-t4", 10.0);
+    subIn("#r-s4", 10.6);
+    tl.to("#r-foot-hl", { color: "#111827", backgroundColor: "rgba(22,163,74,0.14)", duration: 0.3 }, 10.4);
+
+    // dip cut into the failure case
+    tl.set("#r-dip", { opacity: 0.4 }, 13.88);
+
+    window.__timelines["receipt"] = tl;
+  </script>
+</template>
