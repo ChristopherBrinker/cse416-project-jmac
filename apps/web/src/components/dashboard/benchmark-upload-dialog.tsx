@@ -95,7 +95,7 @@ export function BenchmarkUploadDialog() {
       }}
     >
       <DialogTrigger
-        render={<Button variant="outline" className="rounded-full" />}
+        render={<Button variant="outline" size="lg" className="rounded-lg" />}
       >
         <UploadIcon data-icon="inline-start" />
         Upload benchmark

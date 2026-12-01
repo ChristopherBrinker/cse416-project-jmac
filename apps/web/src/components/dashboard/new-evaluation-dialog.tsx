@@ -39,7 +39,7 @@ function BenchmarkOption({
   return (
     <label
       aria-label={item.name}
-      className="hover:bg-muted/60 has-checked:bg-muted flex cursor-pointer items-start gap-3 rounded-md p-2 text-xs"
+      className="hover:bg-muted/60 has-checked:border-brand/35 has-checked:bg-brand/5 flex cursor-pointer items-start gap-3 rounded-md border border-transparent p-2 text-xs"
     >
       <input
         type="radio"
@@ -79,7 +79,7 @@ function ModelOption({
   return (
     <label
       aria-label={item.name}
-      className="hover:bg-muted/60 has-checked:bg-muted flex cursor-pointer items-start gap-3 rounded-md p-2 text-xs"
+      className="hover:bg-muted/60 has-checked:border-brand/35 has-checked:bg-brand/5 flex cursor-pointer items-start gap-3 rounded-md border border-transparent p-2 text-xs"
     >
       <input
         type="radio"
@@ -181,7 +181,7 @@ export function NewEvaluationDialog({
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger
-        render={<Button className="w-fit rounded-full px-4" size="lg" />}
+        render={<Button className="w-fit rounded-lg px-4" size="lg" />}
       >
         <PlusIcon data-icon="inline-start" />
         New evaluation
@@ -259,7 +259,7 @@ export function NewEvaluationDialog({
                 {benchmark.ownerName}
               </p>
             ) : null}
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground text-xs">
               Showing up to 20 matches. Refine your search to find a specific
               benchmark.
             </p>
@@ -303,7 +303,7 @@ export function NewEvaluationDialog({
             {model ? (
               <p className="text-brand">Selected: {model.name}</p>
             ) : null}
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground text-xs">
               Showing up to 20 matches. Providers are assigned after funding.
             </p>
           </fieldset>
@@ -313,7 +313,7 @@ export function NewEvaluationDialog({
             </p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground text-xs">
               {benchmark && model
                 ? "Ready to create. The job will show its funding price."
                 : "Select a benchmark and a model to continue."}

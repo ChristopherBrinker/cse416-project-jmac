@@ -4,9 +4,31 @@ import {
   CardHeader,
   CardTitle,
 } from "@cse416-project-jmac/ui/components/card";
-import { Activity, CircleCheck, CircleX, Wallet } from "lucide-react";
 
 import type { EvaluationJob } from "@/lib/evaluations";
+
+const STATS = [
+  {
+    label: "Awaiting funding",
+    status: "created",
+    detail: "Connect a wallet to start",
+  },
+  {
+    label: "Active evaluations",
+    status: "funded",
+    detail: "Funded and awaiting results",
+  },
+  {
+    label: "Completed evaluations",
+    status: "succeeded",
+    detail: "Accepted on-chain",
+  },
+  {
+    label: "Failed evaluations",
+    status: "failed",
+    detail: "Disagreed or timed out",
+  },
+] as const;
 
 export function StatsOverview({
   jobs,
@@ -15,52 +37,25 @@ export function StatsOverview({
   jobs: EvaluationJob[];
   loading: boolean;
 }) {
-  const stats = [
-    {
-      label: "Awaiting funding",
-      status: "created",
-      detail: "Connect a wallet to start these jobs",
-      icon: Wallet,
-    },
-    {
-      label: "Active evaluations",
-      status: "funded",
-      detail: "Funded and awaiting results",
-      icon: Activity,
-    },
-    {
-      label: "Completed evaluations",
-      status: "succeeded",
-      detail: "Evaluations completed successfully",
-      icon: CircleCheck,
-    },
-    {
-      label: "Failed evaluations",
-      status: "failed",
-      detail: "Evaluations reported as failed",
-      icon: CircleX,
-    },
-  ];
   return (
     <section
       aria-label="Evaluation summary"
-      className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
     >
-      {stats.map(({ label, status, detail, icon: Icon }) => (
-        <Card key={status} size="sm" className="rounded-xl">
-          <CardHeader className="grid-cols-[1fr_auto]">
-            <CardTitle className="text-muted-foreground text-xs font-medium">
+      {STATS.map(({ label, status, detail }) => (
+        <Card key={status} size="sm" className="gap-2 rounded-xl py-4">
+          <CardHeader className="px-5">
+            <CardTitle className="text-muted-foreground text-xs font-normal">
               {label}
             </CardTitle>
-            <Icon className="text-muted-foreground size-4" aria-hidden="true" />
           </CardHeader>
-          <CardContent className="space-y-1">
-            <p className="text-2xl font-semibold tracking-tight tabular-nums">
+          <CardContent className="space-y-1.5 px-5">
+            <p className="text-3xl leading-none font-medium tracking-[-0.02em] tabular-nums">
               {loading
                 ? "—"
                 : jobs.filter((job) => job.status === status).length}
             </p>
-            <p className="text-muted-foreground">{detail}</p>
+            <p className="text-muted-foreground text-xs">{detail}</p>
           </CardContent>
         </Card>
       ))}

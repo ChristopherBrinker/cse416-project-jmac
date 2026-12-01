@@ -97,16 +97,23 @@ export function WrongNetworkNotice({
     await walletState.switchToEvaluationChain();
   };
   return (
-    <div className="grid gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
-      <p className="flex items-center gap-2 text-xs font-medium">
-        <TriangleAlertIcon className="size-4" aria-hidden="true" />
-        Wrong network
-      </p>
-      <p className="text-muted-foreground text-xs">
-        Your wallet is on chain {walletState.chainId ?? "unknown"}. JMAC only
-        supports {evaluationChain.name} (chain {evaluationChain.id}).
-      </p>
-      <Button size="sm" disabled={walletState.switching} onClick={handleSwitch}>
+    <div className="flex flex-col items-start gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0 space-y-0.5">
+        <p className="flex items-center gap-2 text-xs font-medium">
+          <TriangleAlertIcon className="size-4 shrink-0" aria-hidden="true" />
+          Wrong network
+        </p>
+        <p className="text-muted-foreground text-xs">
+          Your wallet is on chain {walletState.chainId ?? "unknown"}. JMAC only
+          supports {evaluationChain.name} (chain {evaluationChain.id}).
+        </p>
+      </div>
+      <Button
+        size="sm"
+        className="shrink-0"
+        disabled={walletState.switching}
+        onClick={handleSwitch}
+      >
         {walletState.switching
           ? "Approve the switch in your wallet…"
           : `Switch to ${evaluationChain.name}`}
@@ -132,7 +139,8 @@ export function WalletDialog({
         render={
           <Button
             variant={wrongNetwork ? "destructive" : "outline"}
-            className="rounded-full"
+            size="lg"
+            className="rounded-lg"
           />
         }
       >

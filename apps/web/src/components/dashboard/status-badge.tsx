@@ -30,7 +30,7 @@ export function JobStatusBadge({ status }: { status: string }) {
   const presentation = PRESENTATIONS[status];
   return (
     <Badge variant="outline" className={cn(presentation?.className)}>
-      <span className="size-1.5 bg-current" aria-hidden="true" />
+      <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
       {presentation?.label ?? status}
     </Badge>
   );
@@ -52,7 +52,7 @@ const STAGE_TONES: Record<JobStage, string> = {
 export function JobStageBadge({ stage }: { stage: JobStage }) {
   return (
     <Badge variant="outline" className={cn(STAGE_TONES[stage])}>
-      <span className="size-1.5 bg-current" aria-hidden="true" />
+      <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
       {STAGE_LABELS[stage]}
     </Badge>
   );
