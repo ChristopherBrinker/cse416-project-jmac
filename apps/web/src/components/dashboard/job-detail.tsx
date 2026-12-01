@@ -240,7 +240,9 @@ function TransactionsList({ rows }: { rows: TransactionRow[] }) {
                 {row.pending ? " · awaiting confirmation" : null}
               </p>
               <p className="flex items-center gap-1">
-                <span className="min-w-0 font-mono break-all">{row.hash}</span>
+                <span className="truncate font-mono" title={row.hash}>
+                  {truncateHash(row.hash)}
+                </span>
                 <CopyButton
                   value={row.hash}
                   label={`${row.label} transaction hash`}
@@ -260,6 +262,25 @@ const showsProviders = (
 ): chainJob is OnChainJob =>
   lifecycle.stage !== "accepted" &&
   chainJob?.providers.some((provider) => provider.assigned) === true;
+
+const PERCENT = 100;
+
+const getDisplayScore = (
+  job: EvaluationJob,
+  lifecycle: JobLifecycle,
+  chainJob: OnChainJob | undefined
+): number | undefined => {
+  if (job.score !== undefined) {
+    return job.score;
+  }
+  if (lifecycle.stage !== "accepted" || !chainJob || chainJob.itemCount === 0) {
+    return;
+  }
+  const revealed = chainJob.providers.find((provider) => provider.revealed);
+  return revealed
+    ? (revealed.correctCount / chainJob.itemCount) * PERCENT
+    : undefined;
+};
 
 export function JobDetail({
   job,
@@ -284,6 +305,7 @@ export function JobDetail({
     "refund_pending",
     "refunded",
   ].includes(lifecycle.stage);
+  const displayScore = getDisplayScore(job, lifecycle, chainJob);
   return (
     <Card className="min-w-0 gap-4 rounded-xl">
       <CardHeader className="gap-2 border-b">
@@ -306,12 +328,12 @@ export function JobDetail({
       <CardContent className="space-y-4">
         <dl className="bg-border grid grid-cols-2 gap-px overflow-hidden rounded-lg border">
           <SummaryItem label="Score">
-            <span className="text-lg font-semibold tabular-nums">
-              {formatScore(job.score)}
+            <span className="text-lg font-medium tabular-nums">
+              {formatScore(displayScore)}
             </span>
           </SummaryItem>
           <SummaryItem label="Funding price">
-            <span className="text-lg font-semibold tabular-nums">
+            <span className="text-lg font-medium tabular-nums">
               {formatWei(job.price)}
             </span>
           </SummaryItem>
@@ -376,41 +398,52 @@ export function JobDetail({
             {error}
           </p>
         ) : null}
-        <dl className="space-y-3 border-t pt-4 text-xs">
-          <div>
-            <dt className="text-muted-foreground">Benchmark ID</dt>
-            <dd className="mt-1 flex items-center gap-1">
-              <span className="min-w-0 font-mono break-all">
-                {job.benchmarkId}
-              </span>
-              <CopyButton value={job.benchmarkId} label="Benchmark ID" />
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Model</dt>
-            <dd className="mt-1 break-all">{job.model?.name ?? job.modelId}</dd>
-          </div>
-          {job.benchmark ? (
-            <>
+        <details className="border-t pt-3 text-xs">
+          <summary className="cursor-pointer font-medium">
+            Benchmark details
+          </summary>
+          <dl className="mt-3 space-y-3">
+            <div>
+              <dt className="text-muted-foreground">Benchmark ID</dt>
+              <dd className="mt-1 flex items-center gap-1">
+                <span className="min-w-0 font-mono break-all">
+                  {job.benchmarkId}
+                </span>
+                <CopyButton value={job.benchmarkId} label="Benchmark ID" />
+              </dd>
+            </div>
+            {lifecycle.stage !== "accepted" && (
               <div>
-                <dt className="text-muted-foreground">Description</dt>
-                <dd className="mt-1">{job.benchmark.description}</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Benchmark SHA-256</dt>
-                <dd className="mt-1 flex items-center gap-1">
-                  <span className="min-w-0 font-mono break-all">
-                    {job.benchmark.contentHash}
-                  </span>
-                  <CopyButton
-                    value={job.benchmark.contentHash}
-                    label="Benchmark content hash"
-                  />
+                <dt className="text-muted-foreground">Model</dt>
+                <dd className="mt-1 break-all">
+                  {job.model?.name ?? job.modelId}
                 </dd>
               </div>
-            </>
-          ) : null}
-        </dl>
+            )}
+            {job.benchmark ? (
+              <>
+                <div>
+                  <dt className="text-muted-foreground">Description</dt>
+                  <dd className="mt-1">{job.benchmark.description}</dd>
+                </div>
+                {lifecycle.stage !== "accepted" && (
+                  <div>
+                    <dt className="text-muted-foreground">Benchmark SHA-256</dt>
+                    <dd className="mt-1 flex items-center gap-1">
+                      <span className="min-w-0 font-mono break-all">
+                        {job.benchmark.contentHash}
+                      </span>
+                      <CopyButton
+                        value={job.benchmark.contentHash}
+                        label="Benchmark content hash"
+                      />
+                    </dd>
+                  </div>
+                )}
+              </>
+            ) : null}
+          </dl>
+        </details>
       </CardContent>
     </Card>
   );

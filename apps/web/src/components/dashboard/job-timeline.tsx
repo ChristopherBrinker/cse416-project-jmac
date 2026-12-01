@@ -276,7 +276,7 @@ export function JobTimeline({
           <li
             key={step.key}
             aria-current={step.state === "current" ? "step" : undefined}
-            className="flex gap-3"
+            className="before:bg-border relative flex gap-3 before:absolute before:top-5 before:-bottom-3 before:left-[7.5px] before:w-px last:before:hidden"
           >
             <Icon
               aria-hidden="true"

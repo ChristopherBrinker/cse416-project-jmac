@@ -16,7 +16,7 @@ import {
 } from "@/lib/blockchain";
 import type { OnChainJob, OnChainProvider } from "@/lib/blockchain";
 import type { EvaluationJob } from "@/lib/evaluations";
-import { formatScore } from "@/lib/evaluations";
+import { formatScore, truncateHash } from "@/lib/evaluations";
 import { specHash } from "@/lib/settlement";
 
 import { CopyButton } from "./copy-button";
@@ -41,14 +41,6 @@ function ReceiptRow({
         {copyValue ? <CopyButton value={copyValue} label={label} /> : null}
       </dd>
     </div>
-  );
-}
-
-function NotRecorded({ owner }: { owner: string }) {
-  return (
-    <span className="text-muted-foreground italic">
-      Not recorded yet ({owner} interface pending)
-    </span>
   );
 }
 
@@ -114,7 +106,7 @@ function ReceiptChecks({
   const scoreMatches = onChainScore !== undefined && job.score === onChainScore;
 
   return (
-    <ul className="space-y-1">
+    <ul className="bg-card space-y-2 rounded-lg border border-emerald-500/25 p-3">
       <Check ok={specMatches}>
         Spec hash recomputed from the benchmark SHA-256 and model ID{" "}
         {specMatches ? "matches the contract" : "does not match the contract"}
@@ -226,10 +218,12 @@ export function ResultReceipt({
         </Badge>
       </div>
       <div>
-        <p className="text-3xl font-semibold tabular-nums">
-          {formatScore(job.score)}
+        <p className="text-3xl leading-none font-medium tracking-[-0.02em] tabular-nums">
+          {formatScore(
+            job.score ?? (counts && (counts.correct / counts.total) * PERCENT)
+          )}
         </p>
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground mt-2">
           {accuracy === undefined
             ? "Accuracy not reported"
             : `Accuracy ${accuracy.toFixed(ACCURACY_DIGITS)} on the worker's 0–1 scale`}
@@ -259,36 +253,72 @@ export function ResultReceipt({
             label="Benchmark SHA-256"
             copyValue={job.benchmark.contentHash}
           >
-            <span className="font-mono">{job.benchmark.contentHash}</span>
+            <span
+              className="font-mono whitespace-nowrap"
+              title={job.benchmark.contentHash}
+            >
+              {truncateHash(job.benchmark.contentHash)}
+            </span>
           </ReceiptRow>
         ) : null}
         <ReceiptRow label="Model">{job.model?.name ?? job.modelId}</ReceiptRow>
-        <ReceiptRow label="Model revision">
-          {job.model?.revision ?? "—"}
+        <ReceiptRow
+          label="Model revision"
+          copyValue={job.model?.revision ?? undefined}
+        >
+          {job.model?.revision ? (
+            <span
+              className="font-mono whitespace-nowrap"
+              title={job.model.revision}
+            >
+              {truncateHash(job.model.revision)}
+            </span>
+          ) : (
+            "—"
+          )}
         </ReceiptRow>
         {resultCommitment ? (
           <ReceiptRow label="Result commitment" copyValue={resultCommitment}>
-            <span className="font-mono">{resultCommitment}</span>
+            <span
+              className="font-mono whitespace-nowrap"
+              title={resultCommitment}
+            >
+              {truncateHash(resultCommitment)}
+            </span>
           </ReceiptRow>
         ) : null}
         {chainJob ? (
           <ReceiptRow label="Spec hash" copyValue={chainJob.specHash}>
-            <span className="font-mono">{chainJob.specHash}</span>
+            <span
+              className="font-mono whitespace-nowrap"
+              title={chainJob.specHash}
+            >
+              {truncateHash(chainJob.specHash)}
+            </span>
           </ReceiptRow>
         ) : null}
         {outputDigest ? (
           <ReceiptRow label="Output digest" copyValue={outputDigest}>
-            <span className="font-mono">{outputDigest}</span>
+            <span className="font-mono whitespace-nowrap" title={outputDigest}>
+              {truncateHash(outputDigest)}
+            </span>
           </ReceiptRow>
         ) : null}
         {job.jobComplete_tx ? (
           <ReceiptRow label="Completion tx" copyValue={job.jobComplete_tx}>
-            <span className="font-mono">{job.jobComplete_tx}</span>
+            <span
+              className="font-mono whitespace-nowrap"
+              title={job.jobComplete_tx}
+            >
+              {truncateHash(job.jobComplete_tx)}
+            </span>
           </ReceiptRow>
         ) : null}
         <ReceiptRow label="Contract" copyValue={contractAddress}>
-          <span className="font-mono">{contractAddress}</span> on{" "}
-          {evaluationChain.name} (chain {evaluationChain.id})
+          <span className="font-mono whitespace-nowrap" title={contractAddress}>
+            {truncateHash(contractAddress)}
+          </span>{" "}
+          on {evaluationChain.name} (chain {evaluationChain.id})
         </ReceiptRow>
       </dl>
       {chainJob ? (
