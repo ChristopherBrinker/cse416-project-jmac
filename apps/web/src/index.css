@@ -1,24 +1,80 @@
 @import "@cse416-project-jmac/ui/globals.css";
 
 :root {
-  --brand: #744c70;
+  --brand: #1558f5;
   --brand-foreground: #ffffff;
-  --brand-hover: #603e5d;
+  --brand-hover: #1046c8;
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root:not(.dark) {
-  --background: #f0eaf2;
-  --muted-foreground: oklch(0.49 0 0);
+  --background: #f5f7fa;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --popover: #ffffff;
+  --popover-foreground: #111827;
+  --secondary: #eceff4;
+  --secondary-foreground: #111827;
+  --muted: #eceff4;
+  --muted-foreground: #4b5565;
+  --accent: #eceff4;
+  --accent-foreground: #111827;
+  --border: rgb(17 24 39 / 0.08);
+  --input: rgb(17 24 39 / 0.14);
+  --ring: #1558f5;
 }
 
 .dark {
-  --brand: #c7a3c4;
-  --brand-foreground: #211a23;
-  --brand-hover: #d6b7d3;
+  --brand: #2563eb;
+  --brand-foreground: #ffffff;
+  --brand-hover: #1d4ed8;
+  --background: #0b0d14;
+  --foreground: #eef0f5;
+  --card: #11141c;
+  --card-foreground: #eef0f5;
+  --popover: #11141c;
+  --popover-foreground: #eef0f5;
+  --secondary: #1a1e28;
+  --secondary-foreground: #eef0f5;
+  --muted: #1a1e28;
+  --muted-foreground: #a3a9b8;
+  --accent: #1a1e28;
+  --accent-foreground: #eef0f5;
+  --border: rgb(238 240 245 / 0.08);
+  --input: rgb(238 240 245 / 0.14);
+  --ring: #3b82f6;
+}
+
+:root,
+.dark {
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
 }
 
 @theme inline {
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-hover: var(--brand-hover);
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: page-enter 360ms var(--ease-out-expo) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-enter {
+    animation: none;
+  }
 }

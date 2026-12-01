@@ -30,7 +30,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
           </ConvexBetterAuthProvider>
         </QueryClientProvider>
       </WagmiProvider>
-      <Toaster richColors />
+      <Toaster position="bottom-left" richColors />
     </ThemeProvider>
   );
 }

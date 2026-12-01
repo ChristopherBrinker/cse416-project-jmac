@@ -103,13 +103,21 @@ function LiveDashboard() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+    <main className="animate-page-enter mx-auto w-full max-w-7xl space-y-6 px-6 py-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Evaluations</h1>
+        <div className="space-y-1.5">
+          <h1 className="text-2xl font-medium tracking-[-0.02em]">
+            Evaluations
+          </h1>
           <p className="text-muted-foreground text-sm">
-            Benchmark models on private datasets and track every evaluation.
+            Benchmark models on private datasets and track every evaluation
           </p>
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <BackendStatus />
+            <p className="text-muted-foreground text-xs">
+              Live data · Totals reflect loaded jobs
+            </p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <WalletDialog
@@ -128,12 +136,6 @@ function LiveDashboard() {
       {walletState.wrongNetwork ? (
         <WrongNetworkNotice walletState={walletState} />
       ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <BackendStatus />
-        <p className="text-muted-foreground text-xs">
-          Live evaluation data · Totals reflect loaded jobs
-        </p>
-      </div>
       <StatsOverview jobs={jobs} loading={status === "LoadingFirstPage"} />
       <Tabs value={section} onValueChange={setSection} className="gap-4">
         <TabsList aria-label="Dashboard sections">

@@ -40,9 +40,12 @@ export function BackendStatus() {
     <output
       aria-live="polite"
       title={`Convex: ${message}`}
-      className="text-muted-foreground inline-flex h-9 items-center gap-2 border px-2.5 text-xs"
+      className="bg-card text-muted-foreground inline-flex h-6 items-center gap-1.5 rounded-md border px-2 text-xs"
     >
-      <span className={cn("size-1.5 shrink-0", dot)} aria-hidden="true" />
+      <span
+        className={cn("size-1.5 shrink-0 rounded-full", dot)}
+        aria-hidden="true"
+      />
       {label}
       <span className="sr-only">. {message}</span>
     </output>

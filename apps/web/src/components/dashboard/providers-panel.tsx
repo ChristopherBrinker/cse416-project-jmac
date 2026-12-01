@@ -147,7 +147,7 @@ function ProviderCard({
   };
 
   return (
-    <Card className="min-w-0 rounded-xl">
+    <Card className="min-w-0 rounded-xl shadow-sm">
       <CardHeader className="gap-2 border-b">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">

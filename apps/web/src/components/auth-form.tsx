@@ -43,26 +43,26 @@ export default function AuthForm({ signUp = false }: { signUp?: boolean }) {
   };
 
   return (
-    <main className="mx-auto grid w-full max-w-7xl items-center gap-10 px-5 py-14 sm:gap-14 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-20">
+    <main className="animate-page-enter mx-auto grid w-full max-w-7xl items-center gap-12 px-6 py-16 sm:py-24 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-20">
       <div>
-        <h1 className="max-w-xl text-4xl leading-[1.06] font-semibold tracking-[-0.045em] text-balance sm:text-6xl">
-          {signUp ? "Your next benchmark starts here." : "Welcome back."}
+        <h1 className="max-w-xl text-4xl leading-[1.06] font-medium tracking-[-0.03em] text-balance sm:text-5xl">
+          {signUp ? "Create your JMAC account" : "Sign in to Private by JMAC"}
         </h1>
-        <p className="text-muted-foreground mt-6 max-w-md text-base leading-relaxed sm:text-lg">
+        <p className="text-muted-foreground mt-4 max-w-md text-base leading-relaxed">
           {signUp
-            ? "Create an account to compare AI models on your private datasets."
-            : "Sign in to manage your evaluations and pick up where you left off."}
+            ? "Upload private benchmarks, fund on-chain evaluations, and inspect verified receipts"
+            : "Manage private benchmarks, wallet-funded runs, and verified evaluation receipts"}
         </p>
       </div>
       <form
         action={submit}
         aria-labelledby="auth-title"
         aria-busy={pending}
-        className="bg-card w-full max-w-md space-y-5 rounded-xl border p-6 sm:p-8 lg:max-w-none"
+        className="bg-card w-full max-w-md space-y-5 rounded-xl border p-6 shadow-xs sm:p-8 lg:max-w-none"
       >
         <h2
           id="auth-title"
-          className="mb-7 text-2xl font-semibold tracking-tight"
+          className="mb-6 text-xl font-medium tracking-[-0.015em]"
         >
           {title}
         </h2>
@@ -77,7 +77,7 @@ export default function AuthForm({ signUp = false }: { signUp?: boolean }) {
               autoComplete="name"
               placeholder="Your name"
               required
-              className="h-12 rounded-lg px-4 text-base md:text-sm"
+              className="h-11 rounded-lg px-3.5 text-base md:text-sm"
             />
           </div>
         )}
@@ -92,7 +92,7 @@ export default function AuthForm({ signUp = false }: { signUp?: boolean }) {
             autoComplete="email"
             placeholder="you@example.com"
             required
-            className="h-12 rounded-lg px-4 text-base md:text-sm"
+            className="h-11 rounded-lg px-3.5 text-base md:text-sm"
           />
         </div>
         <div className="space-y-2">
@@ -108,11 +108,11 @@ export default function AuthForm({ signUp = false }: { signUp?: boolean }) {
             maxLength={128}
             required
             aria-describedby={signUp ? "password-hint" : undefined}
-            className="h-12 rounded-lg px-4 text-base md:text-sm"
+            className="h-11 rounded-lg px-3.5 text-base md:text-sm"
           />
           {signUp && (
             <p id="password-hint" className="text-muted-foreground text-xs">
-              Use 8–128 characters.
+              Use 8–128 characters
             </p>
           )}
         </div>
@@ -125,14 +125,14 @@ export default function AuthForm({ signUp = false }: { signUp?: boolean }) {
           </p>
         )}
         <Button
-          className="bg-brand text-brand-foreground hover:bg-brand-hover focus-visible:ring-brand focus-visible:ring-offset-background h-12 w-full justify-between gap-4 rounded-lg px-5 text-sm focus-visible:ring-2 focus-visible:ring-offset-2"
+          className="bg-brand text-brand-foreground hover:bg-brand-hover focus-visible:ring-brand focus-visible:ring-offset-background h-11 w-full justify-between gap-4 rounded-lg px-4 text-sm focus-visible:ring-2 focus-visible:ring-offset-2"
           type="submit"
           disabled={pending}
         >
           {pending ? "Please wait…" : title}
           <ArrowUpRight aria-hidden="true" />
         </Button>
-        <p className="text-muted-foreground border-t pt-5 text-sm leading-6">
+        <p className="text-muted-foreground border-t pt-4 text-sm">
           {signUp ? "Already have an account? " : "New here? "}
           <Link
             className="text-foreground rounded-sm font-medium underline underline-offset-4 outline-offset-4 hover:no-underline"

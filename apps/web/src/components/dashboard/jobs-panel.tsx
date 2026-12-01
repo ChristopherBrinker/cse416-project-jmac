@@ -102,9 +102,9 @@ export function JobsPanel({
     <Card className="min-w-0 gap-0 rounded-xl pb-0">
       <CardHeader className="gap-3 border-b pb-4">
         <div className="space-y-1">
-          <CardTitle>Evaluation jobs</CardTitle>
+          <CardTitle className="font-medium">Evaluation jobs</CardTitle>
           <CardDescription>
-            Select a job to view its status, score, and funding details.
+            Select a job to view its status, score, and on-chain receipt
           </CardDescription>
         </div>
         <div className="min-w-0 overflow-x-auto">
@@ -120,7 +120,7 @@ export function JobsPanel({
               {FILTERS.map(({ value, label }) => (
                 <TabsTrigger key={value} value={value} className="px-2.5">
                   {label}
-                  <span className="text-muted-foreground tabular-nums">
+                  <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
                     {jobs.filter((job) => matchesFilter(job, value)).length}
                   </span>
                 </TabsTrigger>
@@ -135,7 +135,7 @@ export function JobsPanel({
           <InputGroupInput
             type="search"
             aria-label="Search jobs"
-            placeholder="Search loaded jobs, models, benchmarks…"
+            placeholder="Search jobs, models, benchmarks"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -171,8 +171,8 @@ export function JobsPanel({
                 <TableRow className="hover:bg-transparent">
                   <TableHead className="pl-4">Evaluation</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Score</TableHead>
-                  <TableHead className="pr-4">Funding</TableHead>
+                  <TableHead className="text-right">Score</TableHead>
+                  <TableHead className="pr-4 text-right">Funding</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -194,7 +194,7 @@ export function JobsPanel({
                           onClick={() => onSelectJob(job._id)}
                           className="focus-visible:after:ring-ring/50 block w-full text-left outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset"
                         >
-                          <span className="block truncate font-medium">
+                          <span className="block truncate text-sm font-medium">
                             {job.model?.name ?? truncateHash(job.modelId)}
                           </span>
                           <span className="text-muted-foreground block truncate">
@@ -208,10 +208,13 @@ export function JobsPanel({
                       <TableCell>
                         <JobStatusBadge status={job.status} />
                       </TableCell>
-                      <TableCell className="tabular-nums">
+                      <TableCell
+                        data-completed={job.status === "succeeded"}
+                        className="text-right tabular-nums data-[completed=true]:font-medium data-[completed=true]:text-emerald-700 dark:data-[completed=true]:text-emerald-400"
+                      >
                         {formatScore(job.score)}
                       </TableCell>
-                      <TableCell className="pr-4 whitespace-nowrap tabular-nums">
+                      <TableCell className="pr-4 text-right whitespace-nowrap tabular-nums">
                         {formatWei(job.price)}
                       </TableCell>
                     </TableRow>
@@ -235,7 +238,7 @@ export function JobsPanel({
                 >
                   <span className="flex items-start justify-between gap-3">
                     <span className="min-w-0">
-                      <span className="block truncate font-medium">
+                      <span className="block truncate text-sm font-semibold">
                         {job.model?.name ?? truncateHash(job.modelId)}
                       </span>
                       <span className="text-muted-foreground block truncate">

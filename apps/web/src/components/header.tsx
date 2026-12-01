@@ -10,7 +10,7 @@ import { ModeToggle } from "./mode-toggle";
 import UserMenu from "./user-menu";
 
 const NAV_LINK_CLASS_NAME =
-  "text-muted-foreground hover:bg-muted hover:text-foreground rounded-full px-4 py-2 text-xs font-medium tracking-wider uppercase outline-offset-4 transition-colors";
+  "text-muted-foreground hover:bg-muted hover:text-foreground rounded-lg px-3 py-1.5 text-sm font-normal outline-offset-4 transition-colors duration-150";
 
 export default function Header() {
   const pathname = usePathname();
@@ -21,9 +21,9 @@ export default function Header() {
   ] as const;
 
   return (
-    <header className="bg-background sticky top-0 z-40 border-b">
-      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-5 py-3 sm:min-h-18 sm:flex-nowrap sm:px-6 sm:py-4">
-        <Link href="/" className="rounded-sm outline-offset-4">
+    <header className="bg-background/90 sticky top-0 z-40 border-b backdrop-blur-md">
+      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3 sm:h-16 sm:flex-nowrap sm:py-0">
+        <Link href="/" className="rounded-md outline-offset-4">
           <BrandLogo />
         </Link>
         <nav
@@ -39,7 +39,7 @@ export default function Header() {
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   NAV_LINK_CLASS_NAME,
-                  isActive && "bg-muted text-foreground"
+                  isActive && "bg-muted text-foreground font-medium"
                 )}
               >
                 {label}
@@ -47,7 +47,7 @@ export default function Header() {
             );
           })}
         </nav>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-2">
           <ModeToggle />
           {session ? (
             <UserMenu />
@@ -59,7 +59,8 @@ export default function Header() {
                 className={cn(
                   NAV_LINK_CLASS_NAME,
                   "hidden sm:inline-flex",
-                  pathname === "/sign-in" && "bg-muted text-foreground"
+                  pathname === "/sign-in" &&
+                    "bg-muted text-foreground font-medium"
                 )}
               >
                 Sign in
